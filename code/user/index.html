@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用户中心 - YiHe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    .tab-btn { color: #6b7280; border-bottom: 2px solid transparent; transition: all 0.3s; }
+    .dark .tab-btn { color: #9ca3af; }
+    .tab-btn.active { color: #111827; border-color: #6366f1; }
+    .dark .tab-btn.active { color: #fff; border-color: #6366f1; }
+    .sidebar-layout { transition: padding-left 0.3s ease; }
+    .site-sidebar { transform: translateX(0); transition: width 0.3s ease, padding 0.3s ease, transform 0.3s ease; }
+    .sidebar-link-label { white-space: nowrap; }
+    @media (min-width: 768px) {
+      .sidebar-layout { padding-left: 4rem; }
+      .sidebar-layout.sidebar-expanded { padding-left: 10rem; }
+      .site-sidebar { width: 4rem; padding: 3.75rem 0.5rem 1rem; }
+      .site-sidebar.sidebar-expanded { width: 10rem; padding: 3.75rem 0.5rem 1.5rem; }
+      .site-sidebar .sidebar-link-label { display: none; }
+      .site-sidebar.sidebar-expanded .sidebar-link-label { display: inline; }
+      .site-sidebar .sidebar-brand { position: absolute; top: 3.75rem; left: 0.75rem; justify-content: flex-start; margin: 0; }
+      .site-sidebar > nav { margin-top: 3.75rem; }
+      .site-sidebar:not(.sidebar-expanded) .sidebar-link { justify-content: flex-start; padding-left: 0.75rem; padding-right: 0; border-left-color: transparent; }
+      .site-sidebar.sidebar-expanded .sidebar-pin { right: 1rem; }
+    }
+    @media (max-width: 767px) {
+      .sidebar-layout { padding-left: 0; }
+      .site-sidebar { width: 16rem; padding: 4rem 1.5rem 1.5rem; transform: translateX(-100%); }
+      .site-sidebar.mobile-open { transform: translateX(0); }
+      .site-sidebar .sidebar-link-label { display: inline; }
+    }
+  </style>
+</head>
+<body class="sidebar-layout bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
+  <button id="menuToggle" type="button" class="fixed left-4 top-4 z-[60] rounded-xl border border-white/50 bg-white/70 p-2 text-gray-700 shadow-lg backdrop-blur-xl dark:border-gray-700/50 dark:bg-gray-900/70 dark:text-gray-200 md:hidden" aria-label="切换侧边栏" aria-expanded="false" aria-controls="siteSidebar">
+    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+  </button>
+  <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-sm md:hidden"></div>
+  <aside id="siteSidebar" class="site-sidebar fixed inset-y-0 left-0 z-50 overflow-x-hidden border-r border-gray-300/80 bg-white/90 shadow-2xl backdrop-blur-2xl dark:border-gray-700 dark:bg-gray-950/90">
+    <button id="sidebarPin" type="button" class="sidebar-pin absolute right-2 top-2 hidden rounded-lg p-2 text-gray-500 transition hover:bg-gray-200/70 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700/70 dark:hover:text-indigo-300 md:block" aria-label="固定侧边栏" title="固定侧边栏" aria-pressed="false">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3l5 5-4 1-4 4 3 3-1 1-4-3-4 4-1 4-2-2 1-4 4-4-3-4 1-1 3 3 4-4 1-4z"></path></svg>
+    </button>
+    <button id="sidebarClose" type="button" class="absolute right-4 top-4 rounded-lg p-2 text-gray-500 hover:bg-gray-200/70 dark:text-gray-300 dark:hover:bg-gray-700/70 md:hidden" aria-label="关闭导航菜单">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+    <a href="../index.html" class="sidebar-brand mb-8 flex items-center" title="YiHe 首页"><img src="https://cabgmnpvdbqbahubdusk.supabase.co/storage/v1/object/sign/img/YH.svg?token=eyJraWQiOiI1NjliOGE1Mi00ODEwLTQyMzctYTg1Yy05Njg5ZDRhNjA4OWIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJpbWcvWUguc3ZnIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NzA3Njg4MiwiZXhwIjoyMTEyNDM2ODgyfQ.sos5DHIOljpWGBqJh0rflepdzoE-xd9SUuAk1FJSN0NE36yjO3rYjrSrax0DwDTMxWLD0IgfouTyXhuEt6A7HQ" alt="YiHe 图标" class="h-7 w-7 object-contain"></a>
+    <nav class="space-y-0.5" aria-label="主导航">
+      <a href="../index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="首页"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6"></path></svg><span class="sidebar-link-label">首页</span></a>
+      <a href="../download/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="软件下载"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v4h14v-4"></path></svg><span class="sidebar-link-label">软件下载</span></a>
+      <a href="../user/index.html" aria-current="page" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-indigo-500 px-3 py-0 text-xs font-normal leading-none text-indigo-700 dark:text-indigo-300" title="用户中心"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3a4 4 0 010 8m5 5v-2a4 4 0 00-3-3.87"></path></svg><span class="sidebar-link-label">用户中心</span></a>
+      <a href="../profile/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="个人资料"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z"></path></svg><span class="sidebar-link-label">个人资料</span></a>
+    </nav>
+  </aside>
+  <div class="fixed right-4 top-4 z-30 flex items-center gap-2 rounded-2xl border border-white/50 bg-white/70 p-2 shadow-lg backdrop-blur-xl dark:border-gray-700/50 dark:bg-gray-900/70 md:right-6 md:top-5">
+    <button id="themeToggle" type="button" aria-label="切换明暗主题" class="rounded-xl p-2 text-gray-700 transition hover:bg-gray-200/70 dark:text-gray-200 dark:hover:bg-gray-700/70">
+      <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      <svg class="block h-5 w-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+    </button>
+    <div id="navAuth" class="flex items-center gap-2">
+      <a href="../login/index.html" class="rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200/70 dark:text-gray-200 dark:hover:bg-gray-700/70">登录</a>
+      <a href="../login/index.html?mode=register" class="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-md transition hover:bg-indigo-700">注册</a>
+    </div>
+    <div id="navUser" class="hidden flex items-center gap-2">
+      <a href="../profile/index.html" class="max-w-32 truncate text-sm font-medium text-indigo-700 dark:text-indigo-300" title="进入个人资料">欢迎，<span id="displayUsername">加载中...</span></a>
+      <button id="logoutBtn" type="button" class="rounded-xl px-2 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-500 dark:text-gray-400 dark:hover:bg-red-500/10 dark:hover:text-red-400">退出</button>
+    </div>
+  </div>
+
+  <main class="flex-1 p-6 pt-24 flex flex-col items-center justify-center">
+    
+    <!-- 🌟 加载状态遮罩 -->
+    <div id="loadingState" class="text-center py-20 flex flex-col items-center">
+      <svg class="animate-spin -ml-1 mr-3 h-10 w-10 text-indigo-600 dark:text-indigo-400 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <p class="text-gray-500 dark:text-gray-400">正在验证登录状态...</p>
+    </div>
+
+    <!-- 未登录提示 -->
+    <div id="notLoggedIn" class="text-center py-20 hidden">
+      <h2 class="text-2xl font-bold mb-4">您还没有登录</h2>
+      <a href="../login/index.html" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition inline-block shadow-md">去登录</a>
+    </div>
+
+    <!-- 用户中心主体 -->
+    <div id="userCenter" class="w-full max-w-5xl py-8 hidden">
+      <div class="flex justify-center gap-8 mb-8 border-b border-gray-200 dark:border-gray-800">
+        <button class="tab-btn active pb-3 px-2 font-medium" onclick="switchTab('tab-overview', this)">概览</button>
+        <button id="tabBtn-manage" class="tab-btn hidden pb-3 px-2 font-medium" onclick="switchTab('tab-manage', this)">用户管理</button>
+        <button id="tabBtn-upload" class="tab-btn hidden pb-3 px-2 font-medium" onclick="switchTab('tab-upload', this)">文件上传</button>
+      </div>
+
+      <div id="tab-overview" class="tab-content">
+        <section class="rounded-3xl border border-gray-200 bg-white/80 p-8 shadow-xl backdrop-blur-xl dark:border-gray-700 dark:bg-gray-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-6">
+            <div>
+              <h2 class="text-2xl font-bold">欢迎来到用户中心</h2>
+              <p class="mt-2 text-gray-500 dark:text-gray-400">个人资料与密码设置已移至独立页面。</p>
+            </div>
+            <span id="roleBadge" class="rounded-full border px-3 py-1 text-xs font-bold">...</span>
+          </div>
+          <a href="../profile/index.html" class="mt-8 inline-flex rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700">管理个人资料</a>
+        </section>
+      </div>
+
+      <div id="tab-manage" class="tab-content hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-blue-200 dark:border-blue-500/30 overflow-hidden shadow-xl transition-colors duration-300">
+          <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-blue-600 dark:text-blue-400">⚙️ 全站用户管理</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400">
+                <tr>
+                  <th class="px-6 py-4">用户</th>
+                  <th class="px-6 py-4">邮箱</th>
+                  <th class="px-6 py-4">角色</th>
+                  <th class="px-6 py-4 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody" class="divide-y divide-gray-200 dark:divide-gray-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-upload" class="tab-content hidden space-y-8">
+        <section class="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm dark:border-indigo-500/30 dark:bg-gray-800">
+          <h3 class="mb-2 text-lg font-bold text-indigo-600 dark:text-indigo-400">文件上传与属性</h3>
+          <p class="mb-4 text-xs text-gray-500 dark:text-gray-400">选择“官方”或“备份”决定文件保存到对应存储桶。上传不会转换文件内容或格式。</p>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input type="file" id="resourceFileInput" class="block w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-600 dark:file:text-white dark:hover:file:bg-indigo-500"/>
+            <select id="resourceCategory" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200">
+              <option value="backup">备份</option>
+              <option value="official">官方</option>
+            </select>
+            <button id="uploadResourceBtn" type="button" class="shrink-0 rounded-lg bg-indigo-600 px-6 py-2 font-medium text-white shadow-md transition hover:bg-indigo-700">上传文件</button>
+          </div>
+          <p id="resourceUploadMsg" class="mt-2 text-sm" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-6 dark:border-gray-700">
+            <div>
+              <h3 class="text-lg font-bold">已上传文件</h3>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">改名保留原扩展名和文件内容；改名冲突时自动编号。超级管理员可管理两个类别，管理员可管理备份文件。</p>
+            </div>
+            <button id="refreshResourceListBtn" type="button" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">刷新列表</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[960px] text-left text-sm">
+              <thead class="bg-gray-50 text-gray-500 dark:bg-gray-900/50 dark:text-gray-400">
+                <tr>
+                  <th class="px-5 py-3">文件名</th>
+                  <th class="px-5 py-3">属性</th>
+                  <th class="px-5 py-3">大小</th>
+                  <th class="px-5 py-3">更新时间</th>
+                  <th class="px-5 py-3">操作</th>
+                </tr>
+              </thead>
+              <tbody id="resourceTableBody" class="divide-y divide-gray-200 dark:divide-gray-700"></tbody>
+            </table>
+          </div>
+          <p id="resourceListMsg" class="px-6 py-3 text-sm" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const sidebar = document.getElementById('siteSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarPin = document.getElementById('sidebarPin');
+    const desktopLayout = window.matchMedia('(min-width: 768px)');
+    let sidebarPinned = localStorage.getItem('sidebarPinned') === 'true';
+    let pointerInsideSidebar = false;
+    const setDesktopExpanded = expanded => {
+      const isExpanded = desktopLayout.matches && expanded;
+      document.body.classList.toggle('sidebar-expanded', isExpanded);
+      sidebar.classList.toggle('sidebar-expanded', isExpanded);
+      menuToggle.setAttribute('aria-expanded', String(isExpanded || sidebar.classList.contains('mobile-open')));
+    };
+    const updatePinButton = () => {
+      sidebarPin.setAttribute('aria-pressed', String(sidebarPinned));
+      sidebarPin.setAttribute('aria-label', sidebarPinned ? '取消固定侧边栏' : '固定侧边栏');
+      sidebarPin.title = sidebarPinned ? '取消固定侧边栏' : '固定侧边栏';
+      sidebarPin.classList.toggle('text-indigo-600', sidebarPinned);
+      sidebarPin.classList.toggle('dark:text-indigo-300', sidebarPinned);
+    };
+    const closeSidebar = () => {
+      sidebar.classList.remove('mobile-open');
+      sidebarOverlay.classList.add('hidden');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    };
+    menuToggle.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('mobile-open');
+      sidebarOverlay.classList.toggle('hidden', !isOpen);
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+    sidebarPin.addEventListener('click', () => {
+      sidebarPinned = !sidebarPinned;
+      localStorage.setItem('sidebarPinned', String(sidebarPinned));
+      updatePinButton();
+      setDesktopExpanded(sidebarPinned || pointerInsideSidebar);
+    });
+    sidebar.addEventListener('pointerenter', () => {
+      if (!desktopLayout.matches) return;
+      pointerInsideSidebar = true;
+      setDesktopExpanded(true);
+    });
+    sidebar.addEventListener('pointerleave', () => {
+      pointerInsideSidebar = false;
+      if (desktopLayout.matches && !sidebarPinned) setDesktopExpanded(false);
+    });
+    sidebar.addEventListener('focusin', () => {
+      if (desktopLayout.matches) setDesktopExpanded(true);
+    });
+    sidebar.addEventListener('focusout', event => {
+      if (desktopLayout.matches && !sidebarPinned && !sidebar.contains(event.relatedTarget) && !pointerInsideSidebar) setDesktopExpanded(false);
+    });
+    const syncSidebar = () => {
+      if (desktopLayout.matches) {
+        sidebar.classList.remove('mobile-open');
+        sidebarOverlay.classList.add('hidden');
+        setDesktopExpanded(sidebarPinned);
+      } else {
+        document.body.classList.remove('sidebar-expanded');
+        sidebar.classList.remove('sidebar-expanded', 'mobile-open');
+        sidebarOverlay.classList.add('hidden');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    };
+    desktopLayout.addEventListener('change', syncSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+    sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      if (!desktopLayout.matches) closeSidebar();
+    }));
+    updatePinButton();
+    syncSidebar();
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+  </script>
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const SUPABASE_URL = 'https://cabgmnpvdbqbahubdusk.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_4_YtNPgv7q_hP9RUBz0zUg_QCzoLH7D';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const superAdminEmail = '3994685553@qq.com'; 
+    let currentUser = null;
+    let currentRole = 'user';
+
+    window.switchTab = (tabId, button) => {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.remove('hidden');
+      button.classList.add('active');
+    };
+
+    document.getElementById('logoutBtn').onclick = () => supabase.auth.signOut();
+
+    async function loadUserList() {
+      const { data: users, error } = await supabase.from('profiles').select('*').order('updated_at', { ascending: false });
+      if (error) return console.error(error);
+
+      const tbody = document.getElementById('userTableBody');
+      tbody.innerHTML = '';
+      
+      users.forEach(u => {
+        let roleLabel = '普通用户';
+        let roleClass = 'text-gray-500 dark:text-gray-400';
+        if (u.role === 'super_admin') { roleLabel = '超级管理员'; roleClass = 'text-red-600 dark:text-red-400 font-bold'; }
+        else if (u.role === 'admin') { roleLabel = '普通管理员'; roleClass = 'text-emerald-600 dark:text-emerald-400 font-bold'; }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-6 py-4 flex items-center gap-3">
+            <img src="${u.avatar_url || `https://ui-avatars.com/api/?name=${u.username}&background=random`}" class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-gray-600">
+            <span class="font-medium">${u.username}</span>
+          </td>
+          <td class="px-6 py-4 text-gray-500 dark:text-gray-400">${u.email}</td>
+          <td class="px-6 py-4 ${roleClass}">${roleLabel}</td>
+          <td class="px-6 py-4 text-right space-x-2">
+            ${u.role !== 'super_admin' ? `
+              ${u.role === 'user' 
+                ? `<button onclick="changeRole('${u.email}', 'admin')" class="px-3 py-1 bg-blue-50 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white rounded text-xs transition">设为管理</button>`
+                : `<button onclick="changeRole('${u.email}', 'user')" class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-red-600 hover:text-white rounded text-xs transition">撤销管理</button>`
+              }
+            ` : '<span class="text-xs text-gray-400 dark:text-gray-500">不可操作</span>'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.changeRole = async (email, newRole) => {
+      if (!confirm(`确定要更改该用户的角色吗？`)) return;
+      const { error } = await supabase.rpc('set_user_role', { target_email: email, new_role: newRole });
+      if (error) alert('操作失败：' + error.message);
+      else loadUserList();
+    };
+
+    function makeUniqueFileName(fileName, existingNames) {
+      const cleanName = fileName.replace(/[\\/]/g, '_').replace(/[\u0000-\u001f]/g, '').trim();
+      if (!cleanName) throw new Error('文件名无效');
+      const extensionIndex = cleanName.lastIndexOf('.');
+      const hasExtension = extensionIndex > 0;
+      const baseName = hasExtension ? cleanName.slice(0, extensionIndex) : cleanName;
+      const extension = hasExtension ? cleanName.slice(extensionIndex) : '';
+      let candidate = cleanName;
+      let suffix = 1;
+      while (existingNames.has(candidate)) {
+        candidate = `${baseName} (${suffix})${extension}`;
+        suffix += 1;
+      }
+      return candidate;
+    }
+
+    let resourceListRequest = 0;
+
+    function setResourceMessage(elementId, message, isError = false) {
+      const element = document.getElementById(elementId);
+      element.classList.remove('text-red-600', 'dark:text-red-400', 'text-green-600', 'dark:text-green-400');
+      element.classList.add(isError ? 'text-red-600' : 'text-green-600');
+      element.classList.add(isError ? 'dark:text-red-400' : 'dark:text-green-400');
+      element.textContent = message;
+    }
+
+    async function uploadResource() {
+      const input = document.getElementById('resourceFileInput');
+      const file = input.files[0];
+      const bucketName = document.getElementById('resourceCategory').value;
+      const button = document.getElementById('uploadResourceBtn');
+      if (!file) {
+        setResourceMessage('resourceUploadMsg', '请先选择文件。', true);
+        return;
+      }
+      if (bucketName === 'official' && currentRole !== 'super_admin') {
+        setResourceMessage('resourceUploadMsg', '只有超级管理员可以上传官方文件。', true);
+        return;
+      }
+      if (bucketName === 'backup' && !['admin', 'super_admin'].includes(currentRole)) {
+        setResourceMessage('resourceUploadMsg', '当前账号没有上传备份文件的权限。', true);
+        return;
+      }
+
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = '上传中...';
+      setResourceMessage('resourceUploadMsg', '正在准备上传...');
+
+      try {
+        const storage = supabase.storage.from(bucketName);
+        const { data: existingFiles, error: listError } = await storage.list('', { limit: 1000, offset: 0 });
+        if (listError) throw listError;
+        const existingNames = new Set((existingFiles || [])
+          .filter(item => item.id !== null && item.name !== '.emptyFolderPlaceholder')
+          .map(item => item.name));
+        let targetName = makeUniqueFileName(file.name, existingNames);
+        let uploaded = false;
+
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const uploadOptions = { upsert: false, contentType: file.type || 'application/octet-stream' };
+          const { error: uploadError } = await storage.upload(targetName, file, uploadOptions);
+          if (!uploadError) {
+            uploaded = true;
+            break;
+          }
+          const isNameConflict = uploadError.statusCode === '409' || /already exists|duplicate/i.test(uploadError.message || '');
+          if (!isNameConflict) throw uploadError;
+          existingNames.add(targetName);
+          targetName = makeUniqueFileName(file.name, existingNames);
+        }
+
+        if (!uploaded) throw new Error('同名文件较多，请重试上传。');
+        input.value = '';
+        setResourceMessage('resourceUploadMsg', `上传成功：${targetName}`);
+        await loadResourceList();
+      } catch (error) {
+        setResourceMessage('resourceUploadMsg', `上传失败：${error.message || '请检查网络或存储桶权限。'}`, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    }
+
+    function createResourceCell(text) {
+      const cell = document.createElement('td');
+      cell.className = 'px-5 py-3';
+      cell.textContent = text;
+      return cell;
+    }
+
+    function canManageResource(file) {
+      return currentRole === 'super_admin' || (currentRole === 'admin' && file.bucket === 'backup');
+    }
+
+    async function loadResourceList() {
+      const requestId = ++resourceListRequest;
+      const tbody = document.getElementById('resourceTableBody');
+      const message = document.getElementById('resourceListMsg');
+      tbody.replaceChildren();
+      message.textContent = '正在加载文件...';
+      message.className = 'px-6 py-3 text-sm text-gray-500 dark:text-gray-400';
+
+      try {
+        const [officialResult, backupResult] = await Promise.all([
+          supabase.storage.from('official').list('', { limit: 1000, offset: 0 }),
+          supabase.storage.from('backup').list('', { limit: 1000, offset: 0 })
+        ]);
+        if (requestId !== resourceListRequest || !currentUser) return false;
+
+        const errors = [];
+        const files = [];
+        if (officialResult.error) errors.push(`官方：${officialResult.error.message}`);
+        else files.push(...(officialResult.data || [])
+          .filter(file => file.id !== null && file.name !== '.emptyFolderPlaceholder')
+          .map(file => ({ ...file, bucket: 'official' })));
+        if (backupResult.error) errors.push(`备份：${backupResult.error.message}`);
+        else files.push(...(backupResult.data || [])
+          .filter(file => file.id !== null && file.name !== '.emptyFolderPlaceholder')
+          .map(file => ({ ...file, bucket: 'backup' })));
+
+        const uniqueFiles = [...new Map(files.map(file => [`${file.bucket}/${file.name}`, file])).values()];
+        uniqueFiles.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+        if (uniqueFiles.length === 0 && errors.length === 0) {
+          const row = document.createElement('tr');
+          const emptyCell = createResourceCell('暂无已上传文件');
+          emptyCell.colSpan = 5;
+          row.appendChild(emptyCell);
+          tbody.appendChild(row);
+        }
+
+        uniqueFiles.forEach(file => {
+          const row = document.createElement('tr');
+          const nameCell = createResourceCell(file.name);
+          nameCell.classList.add('break-all');
+          row.appendChild(nameCell);
+
+          const categoryCell = document.createElement('td');
+          categoryCell.className = 'px-5 py-3';
+          let categorySelect = null;
+          if (currentRole === 'super_admin') {
+            categorySelect = document.createElement('select');
+            categorySelect.className = 'rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-900';
+            [
+              ['official', '官方'],
+              ['backup', '备份']
+            ].forEach(([value, label]) => {
+              const option = document.createElement('option');
+              option.value = value;
+              option.textContent = label;
+              categorySelect.appendChild(option);
+            });
+            categorySelect.value = file.bucket;
+            categoryCell.appendChild(categorySelect);
+          } else {
+            categoryCell.textContent = file.bucket === 'official' ? '官方' : '备份';
+          }
+          row.appendChild(categoryCell);
+          row.appendChild(createResourceCell(`${((file.metadata?.size || 0) / 1024 / 1024).toFixed(1)} MB`));
+          row.appendChild(createResourceCell(file.updated_at ? new Date(file.updated_at).toLocaleString() : '-'));
+
+          const actionCell = document.createElement('td');
+          actionCell.className = 'px-5 py-3';
+          const actions = document.createElement('div');
+          actions.className = 'flex min-w-[400px] flex-wrap items-center gap-2';
+          const canManageFile = canManageResource(file);
+
+          if (categorySelect) {
+            const moveButton = document.createElement('button');
+            moveButton.type = 'button';
+            moveButton.className = 'rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50';
+            moveButton.textContent = '保存类别';
+            moveButton.disabled = true;
+            categorySelect.addEventListener('change', () => {
+              moveButton.disabled = categorySelect.value === file.bucket;
+            });
+            moveButton.addEventListener('click', () => moveResource(file, categorySelect.value, moveButton));
+            actions.appendChild(moveButton);
+          }
+
+          if (canManageFile) {
+            const renameInput = document.createElement('input');
+            renameInput.type = 'text';
+            renameInput.value = file.name;
+            renameInput.maxLength = 255;
+            renameInput.className = 'w-40 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs dark:border-gray-600 dark:bg-gray-900';
+            renameInput.setAttribute('aria-label', `重命名 ${file.name}`);
+            actions.appendChild(renameInput);
+
+            const renameButton = document.createElement('button');
+            renameButton.type = 'button';
+            renameButton.className = 'rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700';
+            renameButton.textContent = '改名';
+            renameButton.addEventListener('click', () => renameResource(file, renameInput.value, renameButton));
+            actions.appendChild(renameButton);
+
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50';
+            deleteButton.textContent = '删除';
+            deleteButton.addEventListener('click', () => deleteResource(file, deleteButton));
+            actions.appendChild(deleteButton);
+          } else {
+            const permissionNote = document.createElement('span');
+            permissionNote.className = 'text-xs text-gray-500 dark:text-gray-400';
+            permissionNote.textContent = '仅超级管理员可操作官方文件';
+            actions.appendChild(permissionNote);
+          }
+
+          actionCell.appendChild(actions);
+          row.appendChild(actionCell);
+          tbody.appendChild(row);
+        });
+
+        if (errors.length > 0) {
+          message.className = 'px-6 py-3 text-sm text-red-600 dark:text-red-400';
+          message.textContent = `部分文件加载失败：${errors.join('；')}`;
+        } else {
+          message.className = 'px-6 py-3 text-sm text-gray-500 dark:text-gray-400';
+          message.textContent = uniqueFiles.length > 0 ? `共 ${uniqueFiles.length} 个文件` : '';
+        }
+        return errors.length === 0;
+      } catch (error) {
+        if (requestId !== resourceListRequest) return false;
+        message.className = 'px-6 py-3 text-sm text-red-600 dark:text-red-400';
+        message.textContent = `文件列表加载失败：${error.message || '请检查网络或存储桶权限。'}`;
+        return false;
+      }
+    }
+
+    async function renameResource(file, requestedName, button) {
+      if (!canManageResource(file)) {
+        setResourceMessage('resourceListMsg', '当前账号没有修改该文件的权限。', true);
+        return;
+      }
+
+      const cleanName = requestedName.replace(/[\\/]/g, '_').replace(/[\u0000-\u001f]/g, '').trim();
+      if (!cleanName) {
+        setResourceMessage('resourceListMsg', '文件名不能为空。', true);
+        return;
+      }
+      const originalExtensionIndex = file.name.lastIndexOf('.');
+      const originalExtension = originalExtensionIndex > 0 ? file.name.slice(originalExtensionIndex) : '';
+      const requestedExtensionIndex = cleanName.lastIndexOf('.');
+      const requestedExtension = requestedExtensionIndex > 0 ? cleanName.slice(requestedExtensionIndex) : '';
+      if (originalExtension && !requestedExtension) {
+        requestedName = `${cleanName}${originalExtension}`;
+      } else if (originalExtension && requestedExtension.toLowerCase() !== originalExtension.toLowerCase()) {
+        setResourceMessage('resourceListMsg', `不能更改文件扩展名（${originalExtension}），文件格式会保持不变。`, true);
+        return;
+      } else if (!originalExtension && requestedExtension) {
+        setResourceMessage('resourceListMsg', '此文件原本没有扩展名，不能添加扩展名来伪装文件格式。', true);
+        return;
+      }
+      const finalName = requestedName.replace(/[\\/]/g, '_').replace(/[\u0000-\u001f]/g, '').trim();
+      if (finalName === file.name) {
+        setResourceMessage('resourceListMsg', '文件名没有变化。');
+        return;
+      }
+
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = '改名中...';
+      setResourceMessage('resourceListMsg', `正在重命名“${file.name}”...`);
+
+      try {
+        const storage = supabase.storage.from(file.bucket);
+        const { data: existingFiles, error: listError } = await storage.list('', { limit: 1000, offset: 0 });
+        if (listError) throw listError;
+        const existingNames = new Set((existingFiles || [])
+          .filter(item => item.id !== null && item.name !== '.emptyFolderPlaceholder' && item.name !== file.name)
+          .map(item => item.name));
+        let targetName = makeUniqueFileName(finalName, existingNames);
+        let renamed = false;
+
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const { error: moveError } = await storage.move(file.name, targetName);
+          if (!moveError) {
+            renamed = true;
+            break;
+          }
+          const isNameConflict = moveError.statusCode === '409' || /already exists|duplicate/i.test(moveError.message || '');
+          if (!isNameConflict) throw moveError;
+          existingNames.add(targetName);
+          targetName = makeUniqueFileName(finalName, existingNames);
+        }
+        if (!renamed) throw new Error('目标文件名多次冲突，请重试。');
+
+        if (await loadResourceList()) {
+          setResourceMessage('resourceListMsg', `文件已改名为“${targetName}”。`);
+        }
+      } catch (error) {
+        setResourceMessage('resourceListMsg', `改名失败：${error.message || '请检查存储桶权限。'}`, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    }
+
+    async function deleteResource(file, button) {
+      if (!canManageResource(file)) {
+        setResourceMessage('resourceListMsg', '当前账号没有删除该文件的权限。', true);
+        return;
+      }
+      if (!confirm(`确定要永久删除“${file.name}”吗？此操作无法撤销。`)) return;
+
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = '删除中...';
+      setResourceMessage('resourceListMsg', `正在删除“${file.name}”...`);
+
+      try {
+        const { error } = await supabase.storage.from(file.bucket).remove([file.name]);
+        if (error) throw error;
+        if (await loadResourceList()) {
+          setResourceMessage('resourceListMsg', `已删除“${file.name}”。`);
+        }
+      } catch (error) {
+        setResourceMessage('resourceListMsg', `删除失败：${error.message || '请检查存储桶权限。'}`, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    }
+
+    async function moveResource(file, targetBucket, button) {
+      if (currentRole !== 'super_admin') {
+        setResourceMessage('resourceListMsg', '只有超级管理员可以修改文件类别。', true);
+        return;
+      }
+      if (!['official', 'backup'].includes(targetBucket) || targetBucket === file.bucket) return;
+
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = '移动中...';
+      setResourceMessage('resourceListMsg', `正在将“${file.name}”移动到${targetBucket === 'official' ? '官方' : '备份'}...`);
+
+      let targetName = file.name;
+      let targetUploaded = false;
+      let sourceRemoved = false;
+      const sourceStorage = supabase.storage.from(file.bucket);
+      const targetStorage = supabase.storage.from(targetBucket);
+
+      try {
+        const { data: targetFiles, error: listError } = await targetStorage.list('', { limit: 1000, offset: 0 });
+        if (listError) throw listError;
+        const existingNames = new Set((targetFiles || [])
+          .filter(item => item.id !== null && item.name !== '.emptyFolderPlaceholder')
+          .map(item => item.name));
+        targetName = makeUniqueFileName(file.name, existingNames);
+
+        const { data: fileBlob, error: downloadError } = await sourceStorage.download(file.name);
+        if (downloadError) throw downloadError;
+        if (!fileBlob) throw new Error('未能读取源文件内容。');
+
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const uploadOptions = { upsert: false };
+          uploadOptions.contentType = file.metadata?.mimetype || fileBlob.type || 'application/octet-stream';
+          const { error: uploadError } = await targetStorage.upload(targetName, fileBlob, uploadOptions);
+          if (!uploadError) {
+            targetUploaded = true;
+            break;
+          }
+          const isNameConflict = uploadError.statusCode === '409' || /already exists|duplicate/i.test(uploadError.message || '');
+          if (!isNameConflict) throw uploadError;
+          existingNames.add(targetName);
+          targetName = makeUniqueFileName(file.name, existingNames);
+        }
+        if (!targetUploaded) throw new Error('目标桶中同名文件过多，请重试。');
+
+        const { error: removeError } = await sourceStorage.remove([file.name]);
+        if (removeError) {
+          const { error: rollbackError } = await targetStorage.remove([targetName]);
+          if (rollbackError) {
+            throw new Error(`目标副本已上传，但源文件删除失败且回滚失败。源文件错误：${removeError.message}；回滚错误：${rollbackError.message}`);
+          }
+          targetUploaded = false;
+          throw new Error(`无法删除源文件，已撤销目标副本：${removeError.message}`);
+        }
+        sourceRemoved = true;
+
+        if (await loadResourceList()) {
+          setResourceMessage('resourceListMsg', `类别已修改，文件已移动为“${targetName}”。`);
+        }
+      } catch (error) {
+        const partialMove = targetUploaded && !sourceRemoved
+          ? `目标副本“${targetName}”可能已创建，请检查两个存储桶。`
+          : '';
+        setResourceMessage('resourceListMsg', `${partialMove}修改类别失败：${error.message || '请检查网络或存储桶权限。'}`, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    }
+
+    document.getElementById('uploadResourceBtn').onclick = uploadResource;
+    document.getElementById('refreshResourceListBtn').onclick = loadResourceList;
+
+    // 🌟 核心修复：处理异步加载态
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      currentUser = session?.user || null;
+
+      // 隐藏加载圈
+      document.getElementById('loadingState').classList.add('hidden');
+
+      if (currentUser) {
+        document.getElementById('navAuth').classList.add('hidden');
+        document.getElementById('navUser').classList.remove('hidden');
+        document.getElementById('notLoggedIn').classList.add('hidden');
+        document.getElementById('userCenter').classList.remove('hidden');
+
+        const { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+        currentRole = profile?.role || (currentUser.email === superAdminEmail ? 'super_admin' : 'user');
+        
+        document.getElementById('displayUsername').textContent = profile?.username || '用户';
+        const roleBadge = document.getElementById('roleBadge');
+        if (currentRole === 'super_admin') { roleBadge.textContent = '超级管理员'; roleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400'; }
+        else if (currentRole === 'admin') { roleBadge.textContent = '普通管理员'; roleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'; }
+        else { roleBadge.textContent = '普通用户'; roleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold border border-gray-200 dark:border-gray-500/30 bg-gray-50 dark:bg-gray-500/10 text-gray-600 dark:text-gray-400'; }
+
+        document.getElementById('tabBtn-manage').classList.toggle('hidden', currentRole !== 'super_admin');
+        document.getElementById('tabBtn-upload').classList.toggle('hidden', currentRole === 'user');
+        const officialOption = document.querySelector('#resourceCategory option[value="official"]');
+        officialOption.disabled = currentRole !== 'super_admin';
+        document.getElementById('resourceCategory').value = 'backup';
+
+        if (currentRole === 'super_admin') loadUserList();
+        if (currentRole === 'super_admin' || currentRole === 'admin') loadResourceList();
+
+      } else {
+        resourceListRequest += 1;
+        document.getElementById('navAuth').classList.remove('hidden');
+        document.getElementById('navUser').classList.add('hidden');
+        document.getElementById('notLoggedIn').classList.remove('hidden');
+        document.getElementById('userCenter').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
