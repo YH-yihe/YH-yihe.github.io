@@ -393,9 +393,13 @@
 
         profileById = new Map();
         if (otherIds.size > 0) {
-          const { data: profiles, error: profileError } = await supabase.from('profiles').select('id,username,avatar_url').in('id', [...otherIds]);
+          const { data: profiles, error: profileError } = await supabase.rpc('get_chat_profiles', { profile_ids: [...otherIds] });
           if (profileError) throw profileError;
-          addProfileRows(profiles);
+          addProfileRows((profiles || []).map(profile => ({
+            id: profile.profile_id,
+            username: profile.username,
+            avatar_url: profile.avatar_url
+          })));
         }
 
         if (requestId !== overviewRequest) return;
@@ -673,9 +677,10 @@
       messagingApp.classList.remove('hidden');
       document.getElementById('navAuth').classList.add('hidden');
       document.getElementById('navUser').classList.remove('hidden');
-      const { data: profile } = await supabase.from('profiles').select('username').eq('id', currentUser.id).single();
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('username').eq('id', currentUser.id).single();
       document.getElementById('displayUsername').textContent = profile?.username || '用户';
       await refreshOverview();
+      if (profileError) showStatus(`用户资料读取失败：${profileError.message}`, true);
       await initializeRealtime(currentUser.id);
     });
   </script>

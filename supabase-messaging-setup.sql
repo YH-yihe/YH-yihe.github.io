@@ -1,12 +1,15 @@
 -- Private messaging schema for authenticated users.
 -- Run in Supabase SQL Editor after public.profiles has been created.
 
+alter table public.profiles
+add column if not exists avatar_url text;
+
 create table if not exists public.friend_requests (
   id uuid primary key default gen_random_uuid(),
   sender_id uuid not null references auth.users(id) on delete cascade,
   recipient_id uuid not null references auth.users(id) on delete cascade,
   status text not null default 'pending' check (status in ('pending', 'accepted', 'declined')),
-  created_at timestamptz not null default timezone('utc'::text, now()),
+  created_at timestamptz not null default now(),
   responded_at timestamptz,
   check (sender_id <> recipient_id)
 );
@@ -24,7 +27,7 @@ on public.friend_requests (recipient_id, status, created_at desc);
 create table if not exists public.friendships (
   user_one_id uuid not null references auth.users(id) on delete cascade,
   user_two_id uuid not null references auth.users(id) on delete cascade,
-  created_at timestamptz not null default timezone('utc'::text, now()),
+  created_at timestamptz not null default now(),
   primary key (user_one_id, user_two_id),
   check (user_one_id < user_two_id)
 );
@@ -39,8 +42,8 @@ create table if not exists public.conversations (
   created_by uuid not null references auth.users(id) on delete cascade,
   direct_user_one uuid references auth.users(id) on delete cascade,
   direct_user_two uuid references auth.users(id) on delete cascade,
-  created_at timestamptz not null default timezone('utc'::text, now()),
-  updated_at timestamptz not null default timezone('utc'::text, now()),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   check (
     (kind = 'direct'
       and direct_user_one is not null
@@ -60,7 +63,7 @@ create table if not exists public.conversations (
 create table if not exists public.conversation_members (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  joined_at timestamptz not null default timezone('utc'::text, now()),
+  joined_at timestamptz not null default now(),
   primary key (conversation_id, user_id)
 );
 
@@ -72,7 +75,7 @@ create table if not exists public.conversation_messages (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
   sender_id uuid not null references auth.users(id) on delete cascade,
   content text not null check (char_length(btrim(content)) between 1 and 4000),
-  created_at timestamptz not null default timezone('utc'::text, now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists conversation_messages_timeline_idx
@@ -86,7 +89,7 @@ set search_path = ''
 as $$
 begin
   update public.conversations
-  set updated_at = new.created_at
+  set updated_at = greatest(updated_at, new.created_at)
   where id = new.conversation_id;
   return new;
 end;
@@ -178,7 +181,8 @@ revoke all on public.conversations from public, anon, authenticated;
 revoke all on public.conversation_members from public, anon, authenticated;
 revoke all on public.conversation_messages from public, anon, authenticated;
 grant select on public.friend_requests, public.friendships, public.conversations, public.conversation_members to authenticated;
-grant select, insert on public.conversation_messages to authenticated;
+grant select on public.conversation_messages to authenticated;
+grant insert (conversation_id, sender_id, content) on public.conversation_messages to authenticated;
 grant usage, select on sequence public.conversation_messages_id_seq to authenticated;
 
 create or replace function public.search_chat_users(search_query text)
@@ -234,6 +238,52 @@ begin
   order by profile.username
   limit 20;
 end;
+$$;
+
+create or replace function public.get_chat_profiles(profile_ids uuid[])
+returns table (
+  profile_id uuid,
+  username text,
+  avatar_url text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select profile.id, profile.username, profile.avatar_url
+  from public.profiles as profile
+  where auth.uid() is not null
+    and profile.id = any(coalesce(profile_ids, array[]::uuid[]))
+    and profile.id <> auth.uid()
+    and (
+      exists (
+        select 1
+        from public.friendships as friendship
+        where friendship.user_one_id = least(auth.uid(), profile.id)
+          and friendship.user_two_id = greatest(auth.uid(), profile.id)
+      )
+      or exists (
+        select 1
+        from public.friend_requests as request
+        where request.status = 'pending'
+          and (
+            (request.sender_id = auth.uid() and request.recipient_id = profile.id)
+            or (request.recipient_id = auth.uid() and request.sender_id = profile.id)
+          )
+      )
+      or exists (
+        select 1
+        from public.conversation_members as current_member
+        join public.conversation_members as other_member
+          on other_member.conversation_id = current_member.conversation_id
+        join public.conversations as conversation
+          on conversation.id = current_member.conversation_id
+        where current_member.user_id = auth.uid()
+          and other_member.user_id = profile.id
+          and public.can_access_conversation(conversation.id, auth.uid())
+      )
+    );
 $$;
 
 create or replace function public.send_friend_request(target_user_id uuid)
@@ -301,7 +351,7 @@ begin
 
   update public.friend_requests
   set status = case when accept_request then 'accepted' else 'declined' end,
-      responded_at = timezone('utc'::text, now())
+      responded_at = now()
   where id = request_row.id;
 
   if accept_request then
@@ -434,7 +484,9 @@ end;
 $$;
 
 revoke all on function public.can_access_conversation(uuid, uuid) from public, anon, authenticated;
+revoke all on function public.touch_conversation_updated_at() from public, anon, authenticated;
 revoke all on function public.search_chat_users(text) from public, anon;
+revoke all on function public.get_chat_profiles(uuid[]) from public, anon;
 revoke all on function public.send_friend_request(uuid) from public, anon;
 revoke all on function public.respond_friend_request(uuid, boolean) from public, anon;
 revoke all on function public.remove_friend(uuid) from public, anon;
@@ -442,6 +494,7 @@ revoke all on function public.open_direct_conversation(uuid) from public, anon;
 revoke all on function public.create_group_conversation(text, uuid[]) from public, anon;
 grant execute on function public.can_access_conversation(uuid, uuid) to authenticated;
 grant execute on function public.search_chat_users(text) to authenticated;
+grant execute on function public.get_chat_profiles(uuid[]) to authenticated;
 grant execute on function public.send_friend_request(uuid) to authenticated;
 grant execute on function public.respond_friend_request(uuid, boolean) to authenticated;
 grant execute on function public.remove_friend(uuid) to authenticated;
@@ -452,7 +505,12 @@ do $$
 declare
   table_name text;
 begin
-  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+  if exists (
+    select 1
+    from pg_publication
+    where pubname = 'supabase_realtime'
+      and not puballtables
+  ) then
     foreach table_name in array array['friend_requests', 'friendships', 'conversation_messages']
     loop
       if not exists (
