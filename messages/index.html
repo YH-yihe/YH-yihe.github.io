@@ -132,8 +132,12 @@
 
         <section class="flex min-h-[520px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:min-h-[720px]">
           <header id="conversationHeader" class="border-b border-gray-200 p-4 dark:border-gray-700">
-            <h2 id="conversationTitle" class="font-semibold">选择联系人开始聊天</h2>
-            <p id="conversationSubtitle" class="mt-1 text-xs text-gray-500 dark:text-gray-400">只有好友可以互相发送私信。</p>
+            <div id="conversationHeading" class="flex items-center gap-3">
+              <div class="min-w-0">
+                <h2 id="conversationTitle" class="font-semibold">选择联系人开始聊天</h2>
+                <p id="conversationSubtitle" class="mt-1 text-xs text-gray-500 dark:text-gray-400">只有好友可以互相发送私信。</p>
+              </div>
+            </div>
           </header>
           <div id="messagesList" class="flex-1 space-y-3 overflow-y-auto bg-gray-50/70 p-4 dark:bg-gray-900/40">
             <p class="py-12 text-center text-sm text-gray-400">消息会显示在这里</p>
@@ -233,6 +237,7 @@
     let friends = [];
     let conversations = [];
     let profileById = new Map();
+    let currentProfile = null;
     let overviewRequest = 0;
     let messagesRequest = 0;
     let activeConversationChannel = null;
@@ -259,6 +264,30 @@
       return profileById.get(userId)?.username || '用户';
     }
 
+    function createAvatar(userId, sizeClass = 'h-9 w-9') {
+      const profile = userId === currentUser?.id
+        ? currentProfile
+        : profileById.get(userId);
+      const name = profile?.username || '用户';
+      const avatarUrl = profile?.avatar_url;
+      const wrapper = createElement('span', `relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 ${sizeClass}`);
+      const fallback = createElement('span', 'flex h-full w-full items-center justify-center');
+      fallback.innerHTML = '<svg class="h-1/2 w-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6.5A2.5 2.5 0 015.5 4h13A2.5 2.5 0 0121 6.5v11a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-11zm1.5.5l7.5 6 7.5-6"></path></svg>';
+      wrapper.appendChild(fallback);
+
+      if (typeof avatarUrl === 'string'
+        && /^https?:\/\//i.test(avatarUrl)) {
+        const image = document.createElement('img');
+        image.src = avatarUrl;
+        image.alt = `${name}的头像`;
+        image.className = 'absolute inset-0 h-full w-full object-cover';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => image.remove());
+        wrapper.appendChild(image);
+      }
+      return wrapper;
+    }
+
     function addProfileRows(rows) {
       (rows || []).forEach(profile => profileById.set(profile.id, profile));
     }
@@ -275,7 +304,9 @@
         const incoming = request.recipient_id === currentUser.id;
         const otherId = incoming ? request.sender_id : request.recipient_id;
         const row = createElement('div', 'flex items-center justify-between gap-2 rounded-xl bg-gray-50 p-2 dark:bg-gray-900/60');
-        row.appendChild(createElement('span', 'min-w-0 truncate', personName(otherId)));
+        const person = createElement('span', 'flex min-w-0 items-center gap-2');
+        person.append(createAvatar(otherId, 'h-8 w-8'), createElement('span', 'min-w-0 truncate', personName(otherId)));
+        row.appendChild(person);
         const actions = createElement('div', 'flex shrink-0 gap-1');
         if (incoming) {
           const accept = createElement('button', 'rounded-lg bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700', '接受');
@@ -304,7 +335,7 @@
       friends.forEach(friend => {
         const profile = profileById.get(friend.id);
         const row = createElement('div', 'flex items-center gap-2 rounded-xl p-2 hover:bg-gray-50 dark:hover:bg-gray-900/60');
-        const avatar = createElement('span', 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300', (profile?.username || '?').slice(0, 1).toUpperCase());
+        const avatar = createAvatar(friend.id);
         const name = createElement('span', 'min-w-0 flex-1 truncate text-sm font-medium', profile?.username || '用户');
         const messageButton = createElement('button', 'rounded-lg px-2 py-1 text-xs text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10', '私信');
         messageButton.addEventListener('click', () => openDirect(friend.id));
@@ -318,7 +349,7 @@
         checkbox.type = 'checkbox';
         checkbox.value = friend.id;
         checkbox.className = 'rounded border-gray-300 text-indigo-600 focus:ring-indigo-500';
-        label.append(checkbox, createElement('span', 'truncate', profile?.username || '用户'));
+        label.append(checkbox, createAvatar(friend.id, 'h-7 w-7'), createElement('span', 'truncate', profile?.username || '用户'));
         groupMembers.appendChild(label);
       });
     }
@@ -336,8 +367,18 @@
         const title = conversation.kind === 'group'
           ? conversation.name
           : personName(conversation.peer_id);
-        row.appendChild(createElement('span', 'block truncate text-sm font-medium', title || '会话'));
-        row.appendChild(createElement('span', 'mt-1 block text-xs text-gray-500 dark:text-gray-400', conversation.kind === 'group' ? '群聊' : '好友私信'));
+        const person = createElement('span', 'flex items-center gap-2');
+        person.append(
+          conversation.kind === 'direct'
+            ? createAvatar(conversation.peer_id, 'h-8 w-8')
+            : createElement('span', 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300', '群'),
+          createElement('span', 'min-w-0')
+        );
+        person.lastElementChild.append(
+          createElement('span', 'block truncate text-sm font-medium', title || '会话'),
+          createElement('span', 'mt-1 block text-xs text-gray-500 dark:text-gray-400', conversation.kind === 'group' ? '群聊' : '好友私信')
+        );
+        row.appendChild(person);
         row.addEventListener('click', () => openConversation(conversation));
         conversationsList.appendChild(row);
       });
@@ -436,7 +477,9 @@
       data.forEach(profile => {
         profileById.set(profile.user_id, profile);
         const row = createElement('div', 'flex items-center justify-between gap-2 rounded-xl bg-gray-50 p-2 dark:bg-gray-900/60');
-        row.appendChild(createElement('span', 'min-w-0 truncate text-sm font-medium', profile.username));
+        const person = createElement('span', 'flex min-w-0 items-center gap-2');
+        person.append(createAvatar(profile.user_id, 'h-8 w-8'), createElement('span', 'min-w-0 truncate text-sm font-medium', profile.username));
+        row.appendChild(person);
         let action;
         if (profile.relationship === 'friend') {
           action = createElement('button', 'shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs text-white hover:bg-indigo-700', '私信');
@@ -536,8 +579,14 @@
       messageInput.disabled = true;
       sendButton.disabled = true;
       messageInput.placeholder = '选择会话后发送消息';
-      document.getElementById('conversationTitle').textContent = '选择联系人开始聊天';
-      document.getElementById('conversationSubtitle').textContent = '只有好友可以互相发送私信。';
+      const headingText = createElement('div', 'min-w-0');
+      headingText.append(
+        createElement('h2', 'font-semibold', '选择联系人开始聊天'),
+        createElement('p', 'mt-1 text-xs text-gray-500 dark:text-gray-400', '只有好友可以互相发送私信。')
+      );
+      headingText.querySelector('h2').id = 'conversationTitle';
+      headingText.querySelector('p').id = 'conversationSubtitle';
+      document.getElementById('conversationHeading').replaceChildren(headingText);
       messagesList.replaceChildren(createElement('p', 'py-12 text-center text-sm text-gray-400', '消息会显示在这里'));
       renderConversations();
     }
@@ -549,12 +598,23 @@
       messageInput.disabled = false;
       sendButton.disabled = false;
       messageInput.placeholder = '输入消息，Enter 发送，Shift+Enter 换行';
-      document.getElementById('conversationTitle').textContent = conversation.kind === 'group'
+      const headingText = createElement('div', 'min-w-0');
+      const title = createElement('h2', 'font-semibold', conversation.kind === 'group'
         ? conversation.name
-        : personName(conversation.peer_id);
-      document.getElementById('conversationSubtitle').textContent = conversation.kind === 'group'
+        : personName(conversation.peer_id));
+      title.id = 'conversationTitle';
+      const subtitle = createElement('p', 'mt-1 text-xs text-gray-500 dark:text-gray-400', conversation.kind === 'group'
         ? '群聊成员可以查看并发送消息。'
-        : '好友私信';
+        : '好友私信');
+      subtitle.id = 'conversationSubtitle';
+      headingText.append(title, subtitle);
+      const heading = document.getElementById('conversationHeading');
+      heading.replaceChildren(
+        conversation.kind === 'direct'
+          ? createAvatar(conversation.peer_id, 'h-10 w-10')
+          : createElement('span', 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300', '群'),
+        headingText
+      );
 
       const requestId = ++messagesRequest;
       await loadMessages(requestId);
@@ -595,14 +655,18 @@
 
       [...data].reverse().forEach(message => {
         const ownMessage = message.sender_id === currentUser.id;
-        const row = createElement('div', `flex ${ownMessage ? 'justify-end' : 'justify-start'}`);
+        const row = createElement('div', `flex items-end gap-2 ${ownMessage ? 'justify-end' : 'justify-start'}`);
+        if (!ownMessage) row.appendChild(createAvatar(message.sender_id, 'mb-1 h-8 w-8'));
         const bubble = createElement('div', `max-w-[85%] rounded-2xl px-4 py-2 ${ownMessage ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800 shadow-sm dark:bg-gray-800 dark:text-gray-100'}`);
-        if (!ownMessage && currentConversation.kind === 'group') {
-          bubble.appendChild(createElement('p', 'mb-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400', personName(message.sender_id)));
-        }
+        bubble.appendChild(createElement(
+          'p',
+          `mb-1 text-xs font-semibold ${ownMessage ? 'text-right text-indigo-100' : 'text-indigo-600 dark:text-indigo-400'}`,
+          ownMessage ? '我' : personName(message.sender_id)
+        ));
         bubble.appendChild(createElement('p', 'whitespace-pre-wrap break-words text-sm', message.content));
         bubble.appendChild(createElement('p', `mt-1 text-right text-[10px] ${ownMessage ? 'text-indigo-100' : 'text-gray-400'}`, formatTime(message.created_at)));
         row.appendChild(bubble);
+        if (ownMessage) row.appendChild(createAvatar(message.sender_id, 'mb-1 h-8 w-8'));
         messagesList.appendChild(row);
       });
       messagesList.scrollTop = messagesList.scrollHeight;
@@ -677,7 +741,9 @@
       messagingApp.classList.remove('hidden');
       document.getElementById('navAuth').classList.add('hidden');
       document.getElementById('navUser').classList.remove('hidden');
-      const { data: profile, error: profileError } = await supabase.from('profiles').select('username').eq('id', currentUser.id).single();
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('username,avatar_url').eq('id', currentUser.id).single();
+      currentProfile = profile ? { id: currentUser.id, ...profile } : null;
+      if (currentProfile) profileById.set(currentUser.id, currentProfile);
       document.getElementById('displayUsername').textContent = profile?.username || '用户';
       await refreshOverview();
       if (profileError) showStatus(`用户资料读取失败：${profileError.message}`, true);
