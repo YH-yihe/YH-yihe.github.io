@@ -217,6 +217,7 @@
       if (/单张图片不能超过|exceeded the maximum allowed size|file size|payload too large|entity too large/.test(message)) return '单张图片不能超过 2MB，请压缩后重试。';
       if (/仅支持.*图片|mime|image type|invalid.*format|not supported/.test(raw + ' ' + message)) return '仅支持 JPG、PNG、GIF、WebP、AVIF 格式的图片。';
       if (/bucket.*not found|bucket not found/.test(message)) return '图床尚未初始化，请联系管理员执行图床数据库脚本。';
+      if (/nosuchkey|object not found|not found/.test(message)) return '图片文件不存在或已被删除，请刷新列表后重试。';
       if (/row-level security|permission|not authorized|unauthorized|forbidden|403/.test(message)) return '当前账号没有执行此操作的权限，请重新登录或联系管理员。';
       if (/failed to fetch|networkerror|network request failed/.test(message)) return '网络连接失败，请检查网络后重试。';
       return raw || fallback;
@@ -275,7 +276,7 @@
       }
 
       imageList.forEach(image => {
-        const publicUrl = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(image.name).data.publicUrl;
+        const publicUrl = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(image.path).data.publicUrl;
         const card = document.createElement('article');
         card.className = 'ui-card ui-card-hover overflow-hidden';
 
@@ -325,6 +326,13 @@
         copyButton.addEventListener('click', () => copyImageLink(publicUrl, copyButton));
         actions.appendChild(copyButton);
 
+        const downloadButton = document.createElement('button');
+        downloadButton.type = 'button';
+        downloadButton.className = 'ui-btn ui-btn-secondary ui-btn-sm';
+        downloadButton.textContent = '下载';
+        downloadButton.addEventListener('click', () => downloadImage(image, downloadButton));
+        actions.appendChild(downloadButton);
+
         const openLink = document.createElement('a');
         openLink.href = publicUrl;
         openLink.target = '_blank';
@@ -365,6 +373,12 @@
 
         imageList = (data || [])
           .filter(item => item && item.id !== null && item.name && item.name !== '.emptyFolderPlaceholder')
+          .map(item => ({
+            ...item,
+            // Storage list() returns names relative to the folder. Storage
+            // operations and public URLs need the complete bucket path.
+            path: item.name.startsWith(`${userId}/`) ? item.name : `${userId}/${item.name}`
+          }))
           .sort((a, b) => new Date(b.created_at || b.updated_at || 0) - new Date(a.created_at || a.updated_at || 0));
         renderImages();
         setListMessage(imageList.length > 0 ? `共 ${imageList.length} 张图片` : '');
@@ -499,6 +513,36 @@
       }
     }
 
+    async function downloadImage(image, button) {
+      if (!currentUser) return;
+
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = '下载中...';
+      try {
+        const { data, error } = await supabase.storage.from(IMAGE_BUCKET).download(image.path);
+        if (error) throw error;
+        if (!data) throw new Error('图片文件为空');
+
+        const objectUrl = URL.createObjectURL(data);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = image.name.split('/').pop() || 'image';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        setListMessage('图片下载已开始。');
+      } catch (error) {
+        setListMessage(`下载失败：${translateStorageError(error, '请检查网络后重试。')}`, true);
+      } finally {
+        if (button.isConnected) {
+          button.disabled = false;
+          button.textContent = originalLabel;
+        }
+      }
+    }
+
     async function deleteImage(image, button) {
       if (!currentUser) return;
       const displayName = image.name.split('/').pop() || image.name;
@@ -508,7 +552,7 @@
       button.textContent = '删除中...';
       setListMessage('正在删除图片...');
       try {
-        const { error } = await supabase.storage.from(IMAGE_BUCKET).remove([image.name]);
+        const { error } = await supabase.storage.from(IMAGE_BUCKET).remove([image.path]);
         if (error) throw error;
         if (await loadImages()) {
           setListMessage(`已删除“${displayName}”，额度已释放。`);

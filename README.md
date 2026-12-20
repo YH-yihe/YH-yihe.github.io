@@ -8,6 +8,7 @@
 - 每位用户最多保存 10 张图片，单张不超过 2MB。
 - 支持 JPG、PNG、GIF、WebP、AVIF。
 - 图片保存在 Supabase Storage 的公开 `image-host` 存储桶中，按用户 UUID 分目录。
+- 每张图片都可复制公开直链、打开原图或直接下载。
 - 删除图片后，公开链接会失效，同时释放该用户的图床额度。
 
 首次部署时，请在 Supabase 控制台的 SQL Editor 中执行
