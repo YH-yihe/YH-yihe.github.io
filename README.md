@@ -11,5 +11,6 @@
 - 删除图片后，公开链接会失效，同时释放该用户的图床额度。
 
 首次部署时，请在 Supabase 控制台的 SQL Editor 中执行
-`supabase-image-host-setup.sql`。脚本会创建存储桶、访问策略，以及数据库端的用户额度与文件大小校验；
-仅靠前端校验无法阻止绕过页面的上传。
+`supabase-image-host-setup.sql`。脚本会创建存储桶、访问策略和数据库端的用户额度校验；
+文件大小与类型由存储桶限制在 Storage API 端校验。脚本不会对 `storage.objects`
+创建索引或触发器，可重复执行。

@@ -29,7 +29,7 @@
   --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-line: rgba(255, 255, 255, 0.72);
   --header-bg: rgba(247, 248, 250, 0.86);
-  --header-offset: 8.1rem;
+  --header-offset: 5.25rem;
   --nav-active:
     linear-gradient(135deg, rgba(84, 114, 138, 0.2), rgba(84, 114, 138, 0.08));
   --grad-accent: linear-gradient(135deg, #263e51 0%, #486378 100%);
@@ -685,16 +685,15 @@ textarea.ui-field {
 
 .site-header-inner {
   display: grid;
-  grid-template-areas:
-    "brand actions"
-    "nav nav";
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand nav actions";
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.35rem 0.75rem;
+  gap: clamp(0.2rem, calc(-0.05rem + 1.25vw), 0.75rem);
   width: 100%;
   max-width: 86rem;
   margin: 0 auto;
-  padding: 0.55rem 0.85rem 0.45rem;
+  padding-block: clamp(0.45rem, calc(0.35rem + 0.4vw), 0.55rem);
+  padding-inline: clamp(0.4rem, calc(0.17rem + 1.14vw), 0.9rem);
 }
 
 .site-brand {
@@ -725,6 +724,7 @@ textarea.ui-field {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .site-nav {
@@ -732,10 +732,11 @@ textarea.ui-field {
   grid-area: nav;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.1rem;
+  justify-content: safe center;
+  gap: clamp(0.02rem, calc(-0.04rem + 0.19vw), 0.1rem);
   min-width: 0;
-  margin: 0 -0.25rem;
-  padding: 0.1rem 0.25rem 0.05rem;
+  margin: 0;
+  padding: 0;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -747,12 +748,13 @@ textarea.ui-field {
 
 .top-nav-link {
   display: inline-flex;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
+  gap: clamp(0.2rem, calc(0.08rem + 0.28vw), 0.36rem);
   min-height: 2.15rem;
-  padding: 0.24rem 0.2rem;
+  padding-block: 0.24rem;
+  padding-inline: clamp(0.12rem, calc(0.03rem + 0.28vw), 0.3rem);
   border-radius: 0.65rem;
   color: var(--ink-2);
   font-size: 0.75rem;
@@ -786,20 +788,24 @@ textarea.ui-field {
 }
 
 .top-nav-icon {
-  display: inline-flex;
+  display: none;
   flex: none;
   align-items: center;
   justify-content: center;
   width: 1.5rem;
   height: 1.5rem;
+  aspect-ratio: 1;
   border-radius: 0.5rem;
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
 
 .top-nav-icon svg {
+  display: block;
+  flex: none;
   width: 0.94rem;
   height: 0.94rem;
+  aspect-ratio: 1;
 }
 
 .site-actions {
@@ -807,12 +813,32 @@ textarea.ui-field {
   grid-area: actions;
   align-items: center;
   justify-self: end;
-  gap: 0.2rem;
+  gap: clamp(0.1rem, calc(0.03rem + 0.21vw), 0.2rem);
   min-width: 0;
+}
+
+.site-actions #navAuth,
+.site-actions #navUser {
+  gap: clamp(0.1rem, calc(0.02rem + 0.22vw), 0.25rem);
+}
+
+.site-actions .ui-btn-sm {
+  padding-inline: clamp(0.42rem, calc(0.31rem + 0.33vw), 0.55rem);
+}
+
+.site-actions .ui-icon-btn {
+  width: clamp(2rem, calc(1.89rem + 0.35vw), 2.25rem);
+  height: clamp(2rem, calc(1.89rem + 0.35vw), 2.25rem);
 }
 
 .site-actions .ui-profile-link {
   max-width: 7.25rem;
+}
+
+@media (min-width: 680px) {
+  .top-nav-icon {
+    display: inline-flex;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -869,15 +895,40 @@ textarea.ui-field {
   .site-actions .ui-profile-link {
     max-width: 7.75rem;
   }
+
+  .site-actions {
+    gap: 0.2rem;
+  }
+
+  .site-actions #navAuth,
+  .site-actions #navUser {
+    gap: 0.25rem;
+  }
+
+  .site-actions .ui-btn-sm {
+    padding-inline: 0.7rem;
+  }
+
+  .site-actions .ui-icon-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 500px) {
+  .site-actions .ui-profile-link {
+    display: none;
+  }
+}
+
+@media (max-width: 389px) {
   .site-brand-name {
     display: none;
   }
 
-  .site-actions .ui-profile-link {
-    max-width: 5.3rem;
+  .site-brand {
+    gap: 0;
+    padding: 0.15rem 0.2rem;
   }
 }
 
