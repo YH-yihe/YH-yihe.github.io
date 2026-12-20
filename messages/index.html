@@ -14,137 +14,111 @@
     }
     tailwind.config = { darkMode: 'class' };
   </script>
-  <style>
-    .sidebar-layout { transition: padding-left 0.3s ease; }
-    .site-sidebar { transform: translateX(0); transition: width 0.3s ease, padding 0.3s ease, transform 0.3s ease; }
-    .sidebar-link-label { white-space: nowrap; }
-    @media (min-width: 768px) {
-      .sidebar-layout { padding-left: 4rem; }
-      .sidebar-layout.sidebar-expanded { padding-left: 10rem; }
-      .site-sidebar { width: 4rem; padding: 3.75rem 0.5rem 1rem; }
-      .site-sidebar.sidebar-expanded { width: 10rem; padding: 3.75rem 0.5rem 1.5rem; }
-      .site-sidebar .sidebar-link-label { display: none; }
-      .site-sidebar.sidebar-expanded .sidebar-link-label { display: inline; }
-      .site-sidebar .sidebar-brand { position: absolute; top: 3.75rem; left: 0.75rem; justify-content: flex-start; margin: 0; }
-      .site-sidebar > nav { margin-top: 3.75rem; }
-      .site-sidebar:not(.sidebar-expanded) .sidebar-link { justify-content: flex-start; padding-left: 0.75rem; padding-right: 0; border-left-color: transparent; }
-      .site-sidebar.sidebar-expanded .sidebar-pin { right: 1rem; }
-    }
-    @media (max-width: 767px) {
-      .sidebar-layout { padding-left: 0; }
-      .site-sidebar { width: 16rem; padding: 4rem 1.5rem 1.5rem; transform: translateX(-100%); }
-      .site-sidebar.mobile-open { transform: translateX(0); }
-      .site-sidebar .sidebar-link-label { display: inline; }
-    }
-  </style>
+  <link rel="stylesheet" href="../css/site.css" />
 </head>
-<body class="sidebar-layout min-h-screen bg-gray-50 font-sans text-gray-900 antialiased transition-colors duration-300 dark:bg-gray-900 dark:text-white">
-  <button id="menuToggle" type="button" class="fixed left-4 top-4 z-[60] rounded-xl border border-white/50 bg-white/70 p-2 text-gray-700 shadow-lg backdrop-blur-xl dark:border-gray-700/50 dark:bg-gray-900/70 dark:text-gray-200 md:hidden" aria-label="切换侧边栏" aria-expanded="false" aria-controls="siteSidebar">
-    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-  </button>
-  <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-sm md:hidden"></div>
-  <aside id="siteSidebar" class="site-sidebar fixed inset-y-0 left-0 z-50 overflow-x-hidden border-r border-gray-300/80 bg-white/90 shadow-2xl backdrop-blur-2xl dark:border-gray-700 dark:bg-gray-950/90">
-    <button id="sidebarPin" type="button" class="sidebar-pin absolute right-2 top-2 hidden rounded-lg p-2 text-gray-500 transition hover:bg-gray-200/70 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700/70 dark:hover:text-indigo-300 md:block" aria-label="固定侧边栏" title="固定侧边栏" aria-pressed="false">
-      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3l5 5-4 1-4 4 3 3-1 1-4-3-4 4-1 4-2-2 1-4 4-4-3-4 1-1 3 3 4-4 1-4z"></path></svg>
-    </button>
-    <button id="sidebarClose" type="button" class="absolute right-4 top-4 rounded-lg p-2 text-gray-500 hover:bg-gray-200/70 dark:text-gray-300 dark:hover:bg-gray-700/70 md:hidden" aria-label="关闭导航菜单">
-      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-    </button>
-    <a href="../index.html" class="sidebar-brand mb-8 flex items-center" title="YiHe 首页"><img src="https://cabgmnpvdbqbahubdusk.supabase.co/storage/v1/object/sign/img/YH.svg?token=eyJraWQiOiI1NjliOGE1Mi00ODEwLTQyMzctYTg1Yy05Njg5ZDRhNjA4OWIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJpbWcvWUguc3ZnIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NzA3Njg4MiwiZXhwIjoyMTEyNDM2ODgyfQ.sos5DHIOljpWGBqJh0rflepdzoE-xd9SUuAk1FJSN0NE36yjO3rYjrSrax0DwDTMxWLD0IgfouTyXhuEt6A7HQ" alt="YiHe 图标" class="h-7 w-7 object-contain"></a>
-    <nav class="space-y-0.5" aria-label="主导航">
-      <a href="../index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="首页"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6"></path></svg><span class="sidebar-link-label">首页</span></a>
-      <a href="../download/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="软件下载"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v4h14v-4"></path></svg><span class="sidebar-link-label">软件下载</span></a>
-      <a href="../user/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="用户中心"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3a4 4 0 010 8m5 5v-2a4 4 0 00-3-3.87"></path></svg><span class="sidebar-link-label">用户中心</span></a>
-      <a href="../profile/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="个人资料"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z"></path></svg><span class="sidebar-link-label">个人资料</span></a>
-      <a href="../messages/index.html" aria-current="page" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-indigo-500 px-3 py-0 text-xs font-normal leading-none text-indigo-700 dark:text-indigo-300" title="私信与群聊"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 8l1.5-4A8 8 0 1120 16l-4 1.5L5 20z"></path></svg><span class="sidebar-link-label">私信 / 群聊</span></a>
-    </nav>
-  </aside>
-
-  <header class="fixed right-4 top-4 z-30 flex items-center gap-2 rounded-2xl border border-white/50 bg-white/70 p-2 shadow-lg backdrop-blur-xl dark:border-gray-700/50 dark:bg-gray-900/70 md:right-6 md:top-5">
-    <button id="themeToggle" type="button" aria-label="切换明暗主题" class="rounded-xl p-2 text-gray-700 transition hover:bg-gray-200/70 dark:text-gray-200 dark:hover:bg-gray-700/70">
-      <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-      <svg class="block h-5 w-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-    </button>
-    <div id="navAuth" class="flex items-center gap-2">
-      <a href="../login/index.html" class="rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200/70 dark:text-gray-200 dark:hover:bg-gray-700/70">登录</a>
-      <a href="../login/index.html?mode=register" class="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-md transition hover:bg-indigo-700">注册</a>
-    </div>
-    <div id="navUser" class="hidden items-center gap-2">
-      <a href="../profile/index.html" class="max-w-32 truncate text-sm font-medium text-indigo-700 dark:text-indigo-300" title="进入个人资料">欢迎，<span id="displayUsername">加载中...</span></a>
-      <button id="logoutBtn" type="button" class="rounded-xl px-2 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-500 dark:text-gray-400 dark:hover:bg-red-500/10 dark:hover:text-red-400">退出</button>
+<body class="app-page flex min-h-screen flex-col antialiased">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="../index.html" class="site-brand" title="YiHe 首页">
+        <img src="https://cabgmnpvdbqbahubdusk.supabase.co/storage/v1/object/sign/img/YH.svg?token=eyJraWQiOiI1NjliOGE1Mi00ODEwLTQyMzctYTg1Yy05Njg5ZDRhNjA4OWIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJpbWcvWUguc3ZnIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NzA3Njg4MiwiZXhwIjoyMTEyNDM2ODgyfQ.sos5DHIOljpWGBqJh0rflepdzoE-xd9SUuAk1FJSN0NE36yjO3rYjrSrax0DwDTMxWLD0IgfouTyXhuEt6A7HQ" alt="YiHe 图标" class="site-brand-logo" />
+        <span class="site-brand-name">YiHe</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html" class="top-nav-link" title="首页"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6"></path></svg></span><span>首页</span></a>
+        <a href="../download/index.html" class="top-nav-link" title="软件下载"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v4h14v-4"></path></svg></span><span>下载</span></a>
+        <a href="../user/index.html" class="top-nav-link" title="用户中心"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3a4 4 0 010 8m5 5v-2a4 4 0 00-3-3.87"></path></svg></span><span>用户</span></a>
+        <a href="../image-host/index.html" class="top-nav-link" title="图床"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-9 9"></path></svg></span><span>图床</span></a>
+        <a href="../profile/index.html" class="top-nav-link" title="个人资料"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z"></path></svg></span><span>资料</span></a>
+        <a href="../messages/index.html" aria-current="page" class="top-nav-link" title="私信与群聊"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 8l1.5-4A8 8 0 1120 16l-4 1.5L5 20z"></path></svg></span><span>私信</span></a>
+      </nav>
+      <div class="site-actions">
+        <button id="themeToggle" type="button" aria-label="切换明暗主题" class="ui-icon-btn">
+        <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <svg class="block h-5 w-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      </button>
+      <div id="navAuth" class="flex items-center gap-2">
+        <a href="../login/index.html" class="ui-btn ui-btn-ghost ui-btn-sm">登录</a>
+        <a href="../login/index.html?mode=register" class="ui-btn ui-btn-primary ui-btn-sm">注册</a>
+      </div>
+      <div id="navUser" class="hidden items-center gap-2">
+        <a href="../profile/index.html" class="ui-profile-link" title="进入个人资料">欢迎，<span id="displayUsername">加载中...</span></a>
+        <button id="logoutBtn" type="button" class="ui-btn ui-btn-ghost ui-btn-sm">退出</button>
+      </div>
+      </div>
     </div>
   </header>
 
-  <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 pb-8 pt-24 md:px-8">
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <main class="page-main mx-auto w-full max-w-7xl">
+    <header class="page-heading">
       <div>
-        <h1 class="text-3xl font-bold">私信与群聊</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">好友之间私信，和好友一起创建群聊。</p>
+        <p class="ui-eyebrow">Community</p>
+        <h1 class="ui-title">私信与群聊</h1>
+        <p class="ui-subtitle">好友之间私信，和好友一起创建群聊。</p>
       </div>
-      <p id="pageStatus" class="text-sm text-gray-500 dark:text-gray-400" role="status" aria-live="polite"></p>
-    </div>
-    <section id="signedOut" class="hidden rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
-      <h2 class="text-xl font-semibold">请先登录</h2>
-      <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">登录后即可搜索好友、发送私信和加入群聊。</p>
-      <a href="../login/index.html" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700">前往登录</a>
+      <p id="pageStatus" class="ui-feedback ui-feedback-inline text-right" role="status" aria-live="polite"></p>
+    </header>
+    <section id="signedOut" class="ui-card mx-auto hidden max-w-md p-8 text-center">
+      <h2 class="ui-title">请先登录</h2>
+      <p class="ui-muted mt-2 text-sm">登录后即可搜索好友、发送私信和加入群聊。</p>
+      <a href="../login/index.html" class="ui-btn ui-btn-primary mt-5">前往登录</a>
     </section>
     <div id="messagingApp" class="hidden flex-1">
       <div class="grid gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
-        <aside class="space-y-4">
-          <section class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <h2 class="mb-3 font-semibold">搜索好友</h2>
+        <aside class="ui-card h-fit overflow-hidden">
+          <section class="chat-side-panel">
+            <h2 class="chat-side-title mb-3">搜索好友</h2>
             <form id="searchForm" class="flex gap-2">
-              <input id="searchInput" type="search" minlength="2" maxlength="40" autocomplete="off" placeholder="输入用户名（至少 2 个字符）" class="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-600 dark:bg-gray-900"/>
-              <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">搜索</button>
+              <input id="searchInput" type="search" minlength="2" maxlength="40" autocomplete="off" placeholder="输入用户名（至少 2 个字符）" class="ui-field min-w-0 flex-1" aria-label="搜索用户名" />
+              <button type="submit" class="ui-btn ui-btn-primary shrink-0">搜索</button>
             </form>
             <div id="searchResults" class="mt-3 space-y-2"></div>
           </section>
 
-          <section class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          <section class="chat-side-panel">
             <div class="mb-3 flex items-center justify-between">
-              <h2 class="font-semibold">好友申请</h2>
-              <button id="refreshButton" type="button" class="text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400">刷新</button>
+              <h2 class="chat-side-title">好友申请</h2>
+              <button id="refreshButton" type="button" class="ui-link text-xs">刷新</button>
             </div>
             <div id="requestsList" class="space-y-2 text-sm"></div>
           </section>
 
-          <section class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          <section class="chat-side-panel">
             <div class="mb-3 flex items-center justify-between">
-              <h2 class="font-semibold">联系人</h2>
-              <span id="friendCount" class="text-xs text-gray-500 dark:text-gray-400"></span>
+              <h2 class="chat-side-title">联系人</h2>
+              <span id="friendCount" class="ui-help"></span>
             </div>
             <div id="friendsList" class="space-y-2"></div>
-            <details class="mt-4 border-t border-gray-200 pt-3 dark:border-gray-700">
-              <summary class="cursor-pointer text-sm font-medium text-indigo-600 dark:text-indigo-400">创建群聊</summary>
+            <details class="ui-border mt-4 border-t pt-3">
+              <summary class="ui-link text-sm">创建群聊</summary>
               <form id="groupForm" class="mt-3 space-y-3">
-                <input id="groupName" type="text" maxlength="60" placeholder="群聊名称" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"/>
+                <input id="groupName" type="text" maxlength="60" placeholder="群聊名称" class="ui-field" aria-label="群聊名称" />
                 <div id="groupMembers" class="max-h-40 space-y-2 overflow-y-auto text-sm"></div>
-                <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">创建群聊（至少选择 2 位好友）</button>
+                <button type="submit" class="ui-btn ui-btn-primary w-full text-xs">创建群聊（至少选择 2 位好友）</button>
               </form>
             </details>
           </section>
 
-          <section class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <h2 class="mb-3 font-semibold">最近会话</h2>
+          <section class="chat-side-panel">
+            <h2 class="chat-side-title mb-3">最近会话</h2>
             <div id="conversationsList" class="space-y-2"></div>
           </section>
         </aside>
 
-        <section class="flex min-h-[520px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:min-h-[720px]">
-          <header id="conversationHeader" class="border-b border-gray-200 p-4 dark:border-gray-700">
+        <section class="ui-card flex min-h-[520px] flex-col overflow-hidden lg:min-h-[720px]">
+          <header id="conversationHeader" class="ui-border border-b p-4">
             <div id="conversationHeading" class="flex items-center gap-3">
               <div class="min-w-0">
                 <h2 id="conversationTitle" class="font-semibold">选择联系人开始聊天</h2>
-                <p id="conversationSubtitle" class="mt-1 text-xs text-gray-500 dark:text-gray-400">只有好友可以互相发送私信。</p>
+                <p id="conversationSubtitle" class="ui-help mt-1">只有好友可以互相发送私信。</p>
               </div>
             </div>
           </header>
-          <div id="messagesList" class="flex-1 space-y-3 overflow-y-auto bg-gray-50/70 p-4 dark:bg-gray-900/40">
-            <p class="py-12 text-center text-sm text-gray-400">消息会显示在这里</p>
+          <div id="messagesList" class="ui-chat-messages flex-1 space-y-3 overflow-y-auto p-4">
+            <p class="ui-muted py-12 text-center text-sm">消息会显示在这里</p>
           </div>
-          <form id="messageForm" class="flex gap-2 border-t border-gray-200 p-3 dark:border-gray-700">
-            <textarea id="messageInput" rows="2" maxlength="4000" placeholder="选择会话后发送消息" disabled class="min-w-0 flex-1 resize-none rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-900"></textarea>
-            <button id="sendButton" type="submit" disabled class="self-end rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">发送</button>
+          <form id="messageForm" class="ui-chat-form flex gap-2 p-3">
+            <textarea id="messageInput" rows="2" maxlength="4000" placeholder="选择会话后发送消息" disabled class="ui-field min-w-0 flex-1" aria-label="消息内容"></textarea>
+            <button id="sendButton" type="submit" disabled class="ui-btn ui-btn-primary self-end">发送</button>
           </form>
         </section>
       </div>
@@ -152,62 +126,6 @@
   </main>
 
   <script>
-    const sidebar = document.getElementById('siteSidebar');
-    const sidebarOverlay = document.getElementById('sidebarOverlay');
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebarPin = document.getElementById('sidebarPin');
-    const desktopLayout = window.matchMedia('(min-width: 768px)');
-    let sidebarPinned = localStorage.getItem('sidebarPinned') === 'true';
-    let pointerInsideSidebar = false;
-    const setDesktopExpanded = expanded => {
-      const isExpanded = desktopLayout.matches && expanded;
-      document.body.classList.toggle('sidebar-expanded', isExpanded);
-      sidebar.classList.toggle('sidebar-expanded', isExpanded);
-      menuToggle.setAttribute('aria-expanded', String(isExpanded || sidebar.classList.contains('mobile-open')));
-    };
-    const updatePinButton = () => {
-      sidebarPin.setAttribute('aria-pressed', String(sidebarPinned));
-      sidebarPin.setAttribute('aria-label', sidebarPinned ? '取消固定侧边栏' : '固定侧边栏');
-      sidebarPin.title = sidebarPinned ? '取消固定侧边栏' : '固定侧边栏';
-      sidebarPin.classList.toggle('text-indigo-600', sidebarPinned);
-      sidebarPin.classList.toggle('dark:text-indigo-300', sidebarPinned);
-    };
-    const syncSidebar = () => {
-      if (desktopLayout.matches) {
-        sidebar.classList.remove('mobile-open');
-        sidebarOverlay.classList.add('hidden');
-        setDesktopExpanded(sidebarPinned || pointerInsideSidebar);
-      } else {
-        document.body.classList.remove('sidebar-expanded');
-        sidebar.classList.remove('sidebar-expanded');
-        menuToggle.setAttribute('aria-expanded', String(sidebar.classList.contains('mobile-open')));
-      }
-    };
-    const closeMobileSidebar = () => {
-      sidebar.classList.remove('mobile-open');
-      sidebarOverlay.classList.add('hidden');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    };
-    updatePinButton();
-    syncSidebar();
-    sidebar.addEventListener('mouseenter', () => { pointerInsideSidebar = true; syncSidebar(); });
-    sidebar.addEventListener('mouseleave', () => { pointerInsideSidebar = false; syncSidebar(); });
-    sidebarPin.addEventListener('click', () => {
-      sidebarPinned = !sidebarPinned;
-      localStorage.setItem('sidebarPinned', String(sidebarPinned));
-      updatePinButton();
-      syncSidebar();
-    });
-    menuToggle.addEventListener('click', () => {
-      const isOpen = sidebar.classList.toggle('mobile-open');
-      sidebarOverlay.classList.toggle('hidden', !isOpen);
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-    document.getElementById('sidebarClose').addEventListener('click', closeMobileSidebar);
-    sidebarOverlay.addEventListener('click', closeMobileSidebar);
-    sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobileSidebar));
-    desktopLayout.addEventListener('change', syncSidebar);
-
     document.getElementById('themeToggle').addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
@@ -245,7 +163,7 @@
 
     function showStatus(message, isError = false) {
       pageStatus.textContent = message;
-      pageStatus.className = `text-sm ${isError ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'}`;
+      pageStatus.className = `ui-feedback ui-feedback-inline text-right${isError ? ' is-error' : ''}`;
     }
 
     function createElement(tag, className, text) {
@@ -270,7 +188,7 @@
         : profileById.get(userId);
       const name = profile?.username || '用户';
       const avatarUrl = profile?.avatar_url;
-      const wrapper = createElement('span', `relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 ${sizeClass}`);
+      const wrapper = createElement('span', `chat-avatar ${sizeClass}`);
       const fallback = createElement('span', 'flex h-full w-full items-center justify-center');
       fallback.innerHTML = '<svg class="h-1/2 w-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6.5A2.5 2.5 0 015.5 4h13A2.5 2.5 0 0121 6.5v11a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-11zm1.5.5l7.5 6 7.5-6"></path></svg>';
       wrapper.appendChild(fallback);
@@ -296,26 +214,26 @@
       requestsList.replaceChildren();
       const visibleRequests = requests.filter(request => request.recipient_id === currentUser.id || request.sender_id === currentUser.id);
       if (visibleRequests.length === 0) {
-        requestsList.appendChild(createElement('p', 'text-gray-500 dark:text-gray-400', '暂无好友申请'));
+        requestsList.appendChild(createElement('p', 'ui-help', '暂无好友申请'));
         return;
       }
 
       visibleRequests.forEach(request => {
         const incoming = request.recipient_id === currentUser.id;
         const otherId = incoming ? request.sender_id : request.recipient_id;
-        const row = createElement('div', 'flex items-center justify-between gap-2 rounded-xl bg-gray-50 p-2 dark:bg-gray-900/60');
+        const row = createElement('div', 'ui-subcard flex items-center justify-between gap-2 p-2');
         const person = createElement('span', 'flex min-w-0 items-center gap-2');
         person.append(createAvatar(otherId, 'h-8 w-8'), createElement('span', 'min-w-0 truncate', personName(otherId)));
         row.appendChild(person);
         const actions = createElement('div', 'flex shrink-0 gap-1');
         if (incoming) {
-          const accept = createElement('button', 'rounded-lg bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700', '接受');
+          const accept = createElement('button', 'ui-btn ui-btn-primary ui-btn-xs', '接受');
           accept.addEventListener('click', () => respondToRequest(request.id, true));
-          const decline = createElement('button', 'rounded-lg px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700', '拒绝');
+          const decline = createElement('button', 'ui-btn ui-btn-ghost ui-btn-xs', '拒绝');
           decline.addEventListener('click', () => respondToRequest(request.id, false));
           actions.append(accept, decline);
         } else {
-          actions.appendChild(createElement('span', 'text-xs text-gray-500 dark:text-gray-400', '等待对方处理'));
+          actions.appendChild(createElement('span', 'ui-help', '等待对方处理'));
         }
         row.appendChild(actions);
         requestsList.appendChild(row);
@@ -327,28 +245,28 @@
       groupMembers.replaceChildren();
       document.getElementById('friendCount').textContent = `${friends.length} 位`;
       if (friends.length === 0) {
-        friendsList.appendChild(createElement('p', 'text-sm text-gray-500 dark:text-gray-400', '还没有好友，搜索用户名添加吧。'));
-        groupMembers.appendChild(createElement('p', 'text-gray-500 dark:text-gray-400', '添加好友后即可创建群聊。'));
+        friendsList.appendChild(createElement('p', 'ui-help', '还没有好友，搜索用户名添加吧。'));
+        groupMembers.appendChild(createElement('p', 'ui-help', '添加好友后即可创建群聊。'));
         return;
       }
 
       friends.forEach(friend => {
         const profile = profileById.get(friend.id);
-        const row = createElement('div', 'flex items-center gap-2 rounded-xl p-2 hover:bg-gray-50 dark:hover:bg-gray-900/60');
+        const row = createElement('div', 'chat-row flex items-center gap-2 rounded-xl p-2');
         const avatar = createAvatar(friend.id);
         const name = createElement('span', 'min-w-0 flex-1 truncate text-sm font-medium', profile?.username || '用户');
-        const messageButton = createElement('button', 'rounded-lg px-2 py-1 text-xs text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10', '私信');
+        const messageButton = createElement('button', 'ui-btn ui-btn-ghost ui-btn-xs', '私信');
         messageButton.addEventListener('click', () => openDirect(friend.id));
-        const removeButton = createElement('button', 'rounded-lg px-2 py-1 text-xs text-gray-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10', '移除');
+        const removeButton = createElement('button', 'ui-btn ui-btn-danger-quiet ui-btn-xs', '移除');
         removeButton.addEventListener('click', () => removeFriend(friend.id));
         row.append(avatar, name, messageButton, removeButton);
         friendsList.appendChild(row);
 
-        const label = createElement('label', 'flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 hover:bg-gray-50 dark:hover:bg-gray-900/60');
+        const label = createElement('label', 'chat-row flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5');
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.value = friend.id;
-        checkbox.className = 'rounded border-gray-300 text-indigo-600 focus:ring-indigo-500';
+        checkbox.className = 'ui-checkbox';
         label.append(checkbox, createAvatar(friend.id, 'h-7 w-7'), createElement('span', 'truncate', profile?.username || '用户'));
         groupMembers.appendChild(label);
       });
@@ -357,13 +275,13 @@
     function renderConversations() {
       conversationsList.replaceChildren();
       if (conversations.length === 0) {
-        conversationsList.appendChild(createElement('p', 'text-sm text-gray-500 dark:text-gray-400', '还没有会话，给好友发起私信或创建群聊。'));
+        conversationsList.appendChild(createElement('p', 'ui-help', '还没有会话，给好友发起私信或创建群聊。'));
         return;
       }
 
       conversations.forEach(conversation => {
         const isActive = currentConversation?.id === conversation.id;
-        const row = createElement('button', `w-full rounded-xl px-3 py-2 text-left transition ${isActive ? 'bg-indigo-50 dark:bg-indigo-500/15' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'}`);
+        const row = createElement('button', `chat-row w-full rounded-xl px-3 py-2 text-left ${isActive ? 'is-active' : ''}`);
         const title = conversation.kind === 'group'
           ? conversation.name
           : personName(conversation.peer_id);
@@ -371,12 +289,12 @@
         person.append(
           conversation.kind === 'direct'
             ? createAvatar(conversation.peer_id, 'h-8 w-8')
-            : createElement('span', 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300', '群'),
+            : createElement('span', 'chat-avatar h-8 w-8', '群'),
           createElement('span', 'min-w-0')
         );
         person.lastElementChild.append(
           createElement('span', 'block truncate text-sm font-medium', title || '会话'),
-          createElement('span', 'mt-1 block text-xs text-gray-500 dark:text-gray-400', conversation.kind === 'group' ? '群聊' : '好友私信')
+          createElement('span', 'ui-help mt-1 block', conversation.kind === 'group' ? '群聊' : '好友私信')
         );
         row.appendChild(person);
         row.addEventListener('click', () => openConversation(conversation));
@@ -457,39 +375,39 @@
     async function searchUsers(query) {
       searchResults.replaceChildren();
       if (query.trim().length < 2) {
-        searchResults.appendChild(createElement('p', 'text-xs text-gray-500 dark:text-gray-400', '请输入至少 2 个字符。'));
+        searchResults.appendChild(createElement('p', 'ui-help', '请输入至少 2 个字符。'));
         return;
       }
-      const status = createElement('p', 'text-xs text-gray-500 dark:text-gray-400', '正在搜索...');
+      const status = createElement('p', 'ui-help', '正在搜索...');
       searchResults.appendChild(status);
       const { data, error } = await supabase.rpc('search_chat_users', { search_query: query.trim() });
       if (error) {
         status.textContent = `搜索失败：${error.message}`;
-        status.className = 'text-xs text-red-600 dark:text-red-400';
+        status.className = 'ui-help ui-danger-text';
         return;
       }
       searchResults.replaceChildren();
       if (!data?.length) {
-        searchResults.appendChild(createElement('p', 'text-xs text-gray-500 dark:text-gray-400', '没有找到匹配的用户。'));
+        searchResults.appendChild(createElement('p', 'ui-help', '没有找到匹配的用户。'));
         return;
       }
 
       data.forEach(profile => {
         profileById.set(profile.user_id, profile);
-        const row = createElement('div', 'flex items-center justify-between gap-2 rounded-xl bg-gray-50 p-2 dark:bg-gray-900/60');
+        const row = createElement('div', 'ui-subcard flex items-center justify-between gap-2 p-2');
         const person = createElement('span', 'flex min-w-0 items-center gap-2');
         person.append(createAvatar(profile.user_id, 'h-8 w-8'), createElement('span', 'min-w-0 truncate text-sm font-medium', profile.username));
         row.appendChild(person);
         let action;
         if (profile.relationship === 'friend') {
-          action = createElement('button', 'shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs text-white hover:bg-indigo-700', '私信');
+          action = createElement('button', 'ui-btn ui-btn-primary ui-btn-xs shrink-0', '私信');
           action.addEventListener('click', () => openDirect(profile.user_id));
         } else if (profile.relationship === 'outgoing') {
-          action = createElement('span', 'shrink-0 text-xs text-gray-500 dark:text-gray-400', '已发送');
+          action = createElement('span', 'ui-help shrink-0', '已发送');
         } else if (profile.relationship === 'incoming') {
-          action = createElement('span', 'shrink-0 text-xs text-gray-500 dark:text-gray-400', '请处理申请');
+          action = createElement('span', 'ui-help shrink-0', '请处理申请');
         } else {
-          action = createElement('button', 'shrink-0 rounded-lg border border-indigo-200 px-3 py-1.5 text-xs text-indigo-600 hover:bg-indigo-50 dark:border-indigo-500/30 dark:text-indigo-400 dark:hover:bg-indigo-500/10', '加好友');
+          action = createElement('button', 'ui-btn ui-btn-secondary ui-btn-xs shrink-0', '加好友');
           action.addEventListener('click', () => sendFriendRequest(profile.user_id, action));
         }
         row.appendChild(action);
@@ -582,12 +500,12 @@
       const headingText = createElement('div', 'min-w-0');
       headingText.append(
         createElement('h2', 'font-semibold', '选择联系人开始聊天'),
-        createElement('p', 'mt-1 text-xs text-gray-500 dark:text-gray-400', '只有好友可以互相发送私信。')
+        createElement('p', 'ui-help mt-1', '只有好友可以互相发送私信。')
       );
       headingText.querySelector('h2').id = 'conversationTitle';
       headingText.querySelector('p').id = 'conversationSubtitle';
       document.getElementById('conversationHeading').replaceChildren(headingText);
-      messagesList.replaceChildren(createElement('p', 'py-12 text-center text-sm text-gray-400', '消息会显示在这里'));
+      messagesList.replaceChildren(createElement('p', 'ui-muted py-12 text-center text-sm', '消息会显示在这里'));
       renderConversations();
     }
 
@@ -603,7 +521,7 @@
         ? conversation.name
         : personName(conversation.peer_id));
       title.id = 'conversationTitle';
-      const subtitle = createElement('p', 'mt-1 text-xs text-gray-500 dark:text-gray-400', conversation.kind === 'group'
+      const subtitle = createElement('p', 'ui-help mt-1', conversation.kind === 'group'
         ? '群聊成员可以查看并发送消息。'
         : '好友私信');
       subtitle.id = 'conversationSubtitle';
@@ -612,7 +530,7 @@
       heading.replaceChildren(
         conversation.kind === 'direct'
           ? createAvatar(conversation.peer_id, 'h-10 w-10')
-          : createElement('span', 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300', '群'),
+          : createElement('span', 'chat-avatar h-10 w-10', '群'),
         headingText
       );
 
@@ -649,7 +567,7 @@
       }
       messagesList.replaceChildren();
       if (!data?.length) {
-        messagesList.appendChild(createElement('p', 'py-12 text-center text-sm text-gray-400', '还没有消息，发送第一条吧。'));
+        messagesList.appendChild(createElement('p', 'ui-muted py-12 text-center text-sm', '还没有消息，发送第一条吧。'));
         return;
       }
 
@@ -657,14 +575,14 @@
         const ownMessage = message.sender_id === currentUser.id;
         const row = createElement('div', `flex items-end gap-2 ${ownMessage ? 'justify-end' : 'justify-start'}`);
         if (!ownMessage) row.appendChild(createAvatar(message.sender_id, 'mb-1 h-8 w-8'));
-        const bubble = createElement('div', `max-w-[85%] rounded-2xl px-4 py-2 ${ownMessage ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800 shadow-sm dark:bg-gray-800 dark:text-gray-100'}`);
+        const bubble = createElement('div', `ui-bubble ${ownMessage ? 'ui-bubble-me' : 'ui-bubble-other'}`);
         bubble.appendChild(createElement(
           'p',
-          `mb-1 text-xs font-semibold ${ownMessage ? 'text-right text-indigo-100' : 'text-indigo-600 dark:text-indigo-400'}`,
+          'ui-bubble-meta',
           ownMessage ? '我' : personName(message.sender_id)
         ));
-        bubble.appendChild(createElement('p', 'whitespace-pre-wrap break-words text-sm', message.content));
-        bubble.appendChild(createElement('p', `mt-1 text-right text-[10px] ${ownMessage ? 'text-indigo-100' : 'text-gray-400'}`, formatTime(message.created_at)));
+        bubble.appendChild(createElement('p', 'whitespace-pre-wrap break-words', message.content));
+        bubble.appendChild(createElement('p', 'ui-bubble-time', formatTime(message.created_at)));
         row.appendChild(bubble);
         if (ownMessage) row.appendChild(createAvatar(message.sender_id, 'mb-1 h-8 w-8'));
         messagesList.appendChild(row);

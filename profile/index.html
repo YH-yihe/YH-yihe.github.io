@@ -14,137 +14,110 @@
     }
     tailwind.config = { darkMode: 'class' };
   </script>
-  <style>
-    .sidebar-layout { transition: padding-left 0.3s ease; }
-    .site-sidebar { transform: translateX(0); transition: width 0.3s ease, padding 0.3s ease, transform 0.3s ease; }
-    .sidebar-link-label { white-space: nowrap; }
-    .profile-shell { width: 80vw; min-height: 80vh; }
-    @media (min-width: 768px) {
-      .sidebar-layout { padding-left: 4rem; }
-      .sidebar-layout.sidebar-expanded { padding-left: 10rem; }
-      .site-sidebar { width: 4rem; padding: 3.75rem 0.5rem 1rem; }
-      .site-sidebar.sidebar-expanded { width: 10rem; padding: 3.75rem 0.5rem 1.5rem; }
-      .site-sidebar .sidebar-link-label { display: none; }
-      .site-sidebar.sidebar-expanded .sidebar-link-label { display: inline; }
-      .site-sidebar .sidebar-brand { position: absolute; top: 3.75rem; left: 0.75rem; justify-content: flex-start; margin: 0; }
-      .site-sidebar > nav { margin-top: 3.75rem; }
-      .site-sidebar:not(.sidebar-expanded) .sidebar-link { justify-content: flex-start; padding-left: 0.75rem; padding-right: 0; border-left-color: transparent; }
-      .site-sidebar.sidebar-expanded .sidebar-pin { right: 1rem; }
-      .profile-shell { width: min(80vw, calc(100vw - 14rem)); }
-    }
-    @media (max-width: 767px) {
-      .sidebar-layout { padding-left: 0; }
-      .site-sidebar { width: 16rem; padding: 4rem 1.5rem 1.5rem; transform: translateX(-100%); }
-      .site-sidebar.mobile-open { transform: translateX(0); }
-      .site-sidebar .sidebar-link-label { display: inline; }
-    }
-  </style>
+  <link rel="stylesheet" href="../css/site.css" />
 </head>
-<body class="sidebar-layout bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
-  <button id="menuToggle" type="button" class="fixed left-4 top-4 z-[60] rounded-xl border border-white/50 bg-white/70 p-2 text-gray-700 shadow-lg backdrop-blur-xl dark:border-gray-700/50 dark:bg-gray-900/70 dark:text-gray-200 md:hidden" aria-label="切换侧边栏" aria-expanded="false" aria-controls="siteSidebar">
-    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-  </button>
-  <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-sm md:hidden"></div>
-  <aside id="siteSidebar" class="site-sidebar fixed inset-y-0 left-0 z-50 overflow-x-hidden border-r border-gray-300/80 bg-white/90 shadow-2xl backdrop-blur-2xl dark:border-gray-700 dark:bg-gray-950/90">
-    <button id="sidebarPin" type="button" class="sidebar-pin absolute right-2 top-2 hidden rounded-lg p-2 text-gray-500 transition hover:bg-gray-200/70 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700/70 dark:hover:text-indigo-300 md:block" aria-label="固定侧边栏" title="固定侧边栏" aria-pressed="false">
-      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3l5 5-4 1-4 4 3 3-1 1-4-3-4 4-1 4-2-2 1-4 4-4-3-4 1-1 3 3 4-4 1-4z"></path></svg>
-    </button>
-    <button id="sidebarClose" type="button" class="absolute right-4 top-4 rounded-lg p-2 text-gray-500 hover:bg-gray-200/70 dark:text-gray-300 dark:hover:bg-gray-700/70 md:hidden" aria-label="关闭导航菜单">
-      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-    </button>
-    <a href="../index.html" class="sidebar-brand mb-8 flex items-center" title="YiHe 首页"><img src="https://cabgmnpvdbqbahubdusk.supabase.co/storage/v1/object/sign/img/YH.svg?token=eyJraWQiOiI1NjliOGE1Mi00ODEwLTQyMzctYTg1Yy05Njg5ZDRhNjA4OWIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJpbWcvWUguc3ZnIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NzA3Njg4MiwiZXhwIjoyMTEyNDM2ODgyfQ.sos5DHIOljpWGBqJh0rflepdzoE-xd9SUuAk1FJSN0NE36yjO3rYjrSrax0DwDTMxWLD0IgfouTyXhuEt6A7HQ" alt="YiHe 图标" class="h-7 w-7 object-contain"></a>
-    <nav class="space-y-0.5" aria-label="主导航">
-      <a href="../index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="首页"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6"></path></svg><span class="sidebar-link-label">首页</span></a>
-      <a href="../download/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="软件下载"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v4h14v-4"></path></svg><span class="sidebar-link-label">软件下载</span></a>
-      <a href="../user/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="用户中心"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3a4 4 0 010 8m5 5v-2a4 4 0 00-3-3.87"></path></svg><span class="sidebar-link-label">用户中心</span></a>
-      <a href="../profile/index.html" aria-current="page" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-indigo-500 px-3 py-0 text-xs font-normal leading-none text-indigo-700 dark:text-indigo-300" title="个人资料"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z"></path></svg><span class="sidebar-link-label">个人资料</span></a>
-      <a href="../messages/index.html" class="sidebar-link flex h-8 items-center gap-3 border-l-2 border-transparent px-3 py-0 text-xs font-normal leading-none text-gray-600 transition hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-300" title="私信与群聊"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 8l1.5-4A8 8 0 1120 16l-4 1.5L5 20z"></path></svg><span class="sidebar-link-label">私信 / 群聊</span></a>
-    </nav>
-  </aside>
-  <div class="fixed right-4 top-4 z-30 flex items-center gap-2 rounded-2xl border border-white/50 bg-white/70 p-2 shadow-lg backdrop-blur-xl dark:border-gray-700/50 dark:bg-gray-900/70 md:right-6 md:top-5">
-    <button id="themeToggle" type="button" aria-label="切换明暗主题" class="rounded-xl p-2 text-gray-700 transition hover:bg-gray-200/70 dark:text-gray-200 dark:hover:bg-gray-700/70">
-      <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-      <svg class="block h-5 w-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-    </button>
-    <div id="navAuth" class="flex items-center gap-2">
-      <a href="../login/index.html" class="rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200/70 dark:text-gray-200 dark:hover:bg-gray-700/70">登录</a>
-      <a href="../login/index.html?mode=register" class="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-md transition hover:bg-indigo-700">注册</a>
+<body class="app-page flex min-h-screen flex-col antialiased">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="../index.html" class="site-brand" title="YiHe 首页">
+        <img src="https://cabgmnpvdbqbahubdusk.supabase.co/storage/v1/object/sign/img/YH.svg?token=eyJraWQiOiI1NjliOGE1Mi00ODEwLTQyMzctYTg1Yy05Njg5ZDRhNjA4OWIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJpbWcvWUguc3ZnIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NzA3Njg4MiwiZXhwIjoyMTEyNDM2ODgyfQ.sos5DHIOljpWGBqJh0rflepdzoE-xd9SUuAk1FJSN0NE36yjO3rYjrSrax0DwDTMxWLD0IgfouTyXhuEt6A7HQ" alt="YiHe 图标" class="site-brand-logo" />
+        <span class="site-brand-name">YiHe</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html" class="top-nav-link" title="首页"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6"></path></svg></span><span>首页</span></a>
+        <a href="../download/index.html" class="top-nav-link" title="软件下载"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v4h14v-4"></path></svg></span><span>下载</span></a>
+        <a href="../user/index.html" class="top-nav-link" title="用户中心"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3a4 4 0 010 8m5 5v-2a4 4 0 00-3-3.87"></path></svg></span><span>用户</span></a>
+        <a href="../image-host/index.html" class="top-nav-link" title="图床"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-9 9"></path></svg></span><span>图床</span></a>
+        <a href="../profile/index.html" aria-current="page" class="top-nav-link" title="个人资料"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z"></path></svg></span><span>资料</span></a>
+        <a href="../messages/index.html" class="top-nav-link" title="私信与群聊"><span class="top-nav-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 8l1.5-4A8 8 0 1120 16l-4 1.5L5 20z"></path></svg></span><span>私信</span></a>
+      </nav>
+      <div class="site-actions">
+        <button id="themeToggle" type="button" aria-label="切换明暗主题" class="ui-icon-btn">
+        <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <svg class="block h-5 w-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      </button>
+      <div id="navAuth" class="flex items-center gap-2">
+        <a href="../login/index.html" class="ui-btn ui-btn-ghost ui-btn-sm">登录</a>
+        <a href="../login/index.html?mode=register" class="ui-btn ui-btn-primary ui-btn-sm">注册</a>
+      </div>
+      <div id="navUser" class="hidden flex items-center gap-2">
+        <a href="index.html" class="ui-profile-link" title="个人资料">欢迎，<span id="displayUsername">加载中...</span></a>
+        <button id="logoutBtn" type="button" class="ui-btn ui-btn-ghost ui-btn-sm">退出</button>
+      </div>
+      </div>
     </div>
-    <div id="navUser" class="hidden flex items-center gap-2">
-      <a href="index.html" class="max-w-32 truncate text-sm font-medium text-indigo-700 dark:text-indigo-300" title="个人资料">欢迎，<span id="displayUsername">加载中...</span></a>
-      <button id="logoutBtn" type="button" class="rounded-xl px-2 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-500 dark:text-gray-400 dark:hover:bg-red-500/10 dark:hover:text-red-400">退出</button>
-    </div>
-  </div>
+  </header>
 
-  <main class="flex flex-1 items-center justify-center p-4 pt-24 md:p-8">
-    <div id="loadingState" class="py-20 text-center text-gray-500 dark:text-gray-400">正在验证登录状态...</div>
-    <div id="notLoggedIn" class="hidden rounded-3xl border border-gray-200 bg-white/80 p-10 text-center shadow-xl backdrop-blur-xl dark:border-gray-700 dark:bg-gray-800/80">
-      <h1 class="text-2xl font-bold">请先登录</h1>
-      <p class="mt-2 text-gray-500 dark:text-gray-400">登录后即可查看和修改个人资料。</p>
-      <a href="../login/index.html" class="mt-6 inline-flex rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700">前往登录</a>
+  <main class="page-main flex flex-col items-center">
+    <div id="loadingState" class="ui-muted w-full py-20 text-center text-sm">正在验证登录状态...</div>
+    <div id="notLoggedIn" class="ui-card hidden w-full max-w-md p-8 text-center">
+      <h1 class="ui-title">请先登录</h1>
+      <p class="ui-muted mt-2 text-sm">登录后即可查看和修改个人资料。</p>
+      <a href="../login/index.html" class="ui-btn ui-btn-primary mt-6">前往登录</a>
     </div>
 
-    <section id="profilePage" class="profile-shell hidden overflow-y-auto rounded-3xl border border-gray-200 bg-white/85 shadow-2xl backdrop-blur-2xl transition-colors duration-300 dark:border-gray-700 dark:bg-gray-800/85">
-      <div class="border-b border-gray-200 p-6 dark:border-gray-700 md:p-8">
-        <h1 class="text-3xl font-bold">个人资料</h1>
-        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">修改昵称或头像前需要验证当前密码。</p>
+    <section id="profilePage" class="ui-card profile-shell hidden overflow-hidden">
+      <div class="ui-border border-b p-6 md:p-8">
+        <p class="ui-eyebrow">Profile</p>
+        <h1 class="ui-title">个人资料</h1>
+        <p class="ui-subtitle">修改昵称或头像前需要验证当前密码。</p>
       </div>
       <div class="grid gap-8 p-6 md:p-8 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.2fr)]">
-        <section class="rounded-2xl border border-gray-200 bg-gray-50/80 p-6 dark:border-gray-700 dark:bg-gray-900/50">
+        <section class="ui-subcard h-fit p-6">
           <div class="flex flex-col items-center text-center">
-            <img id="avatarImg" src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" alt="个人头像" class="h-36 w-36 rounded-full border-4 border-white object-cover shadow-lg dark:border-gray-700">
-            <h2 id="profileDisplayName" class="mt-5 text-2xl font-bold">...</h2>
-            <span id="roleBadge" class="mt-3 rounded-full border px-3 py-1 text-xs font-bold">...</span>
+            <img id="avatarImg" src="https://ui-avatars.com/api/?name=User&background=526b80&color=fff" alt="个人头像" class="ui-avatar h-36 w-36 rounded-full object-cover">
+            <h2 id="profileDisplayName" class="ui-title mt-5">...</h2>
+            <span id="roleBadge" class="ui-badge mt-3">...</span>
           </div>
-          <dl class="mt-8 space-y-4 border-t border-gray-200 pt-6 text-sm dark:border-gray-700">
+          <dl class="ui-border mt-8 space-y-4 border-t pt-6 text-sm">
             <div>
-              <dt class="text-gray-500 dark:text-gray-400">注册邮箱</dt>
+              <dt class="ui-help">注册邮箱</dt>
               <dd id="profileEmail" class="mt-1 break-all font-medium">...</dd>
             </div>
             <div>
-              <dt class="text-gray-500 dark:text-gray-400">用户 ID</dt>
-              <dd id="profileId" class="mt-1 break-all font-mono text-xs text-gray-600 dark:text-gray-300">...</dd>
+              <dt class="ui-help">用户 ID</dt>
+              <dd id="profileId" class="ui-muted mt-1 break-all font-mono text-xs">...</dd>
             </div>
           </dl>
         </section>
 
         <div class="space-y-8">
           <form id="profileForm" class="space-y-5">
-            <h2 class="text-xl font-semibold">编辑资料</h2>
+            <h2 class="ui-section-title">编辑资料</h2>
             <div>
-              <label for="avatarInput" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">更换头像（最大 2MB）</label>
-              <input id="avatarInput" type="file" accept="image/*" class="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:file:bg-indigo-500/20 dark:file:text-indigo-300">
+              <label for="avatarInput" class="ui-label">更换头像（最大 2MB）</label>
+              <input id="avatarInput" type="file" accept="image/*" class="ui-file">
             </div>
             <div>
-              <label for="profileUsername" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">昵称</label>
-              <input id="profileUsername" type="text" required minlength="3" maxlength="20" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+              <label for="profileUsername" class="ui-label">昵称</label>
+              <input id="profileUsername" type="text" required minlength="3" maxlength="20" class="ui-field">
             </div>
             <div>
-              <label for="currentPassword" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">当前密码（验证身份）</label>
-              <input id="currentPassword" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+              <label for="currentPassword" class="ui-label">当前密码（验证身份）</label>
+              <input id="currentPassword" type="password" required autocomplete="current-password" class="ui-field">
             </div>
             <div class="flex flex-wrap items-center justify-between gap-4">
-              <p id="profileMsg" class="text-sm font-medium" role="status" aria-live="polite"></p>
-              <button id="saveProfileBtn" type="submit" class="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">验证并保存资料</button>
+              <p id="profileMsg" class="ui-feedback ui-feedback-inline" role="status" aria-live="polite"></p>
+              <button id="saveProfileBtn" type="submit" class="ui-btn ui-btn-primary">验证并保存资料</button>
             </div>
           </form>
 
-          <form id="pwdForm" class="space-y-5 border-t border-gray-200 pt-8 dark:border-gray-700">
+          <form id="pwdForm" class="ui-border space-y-5 border-t pt-8">
             <div>
-              <h2 class="text-xl font-semibold">修改密码</h2>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">请先验证当前密码，再设置新密码。</p>
+              <h2 class="ui-section-title">修改密码</h2>
+              <p class="ui-help mt-1.5">请先验证当前密码，再设置新密码。</p>
             </div>
             <div>
-              <label for="passwordCurrent" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">当前密码</label>
-              <input id="passwordCurrent" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+              <label for="passwordCurrent" class="ui-label">当前密码</label>
+              <input id="passwordCurrent" type="password" required autocomplete="current-password" class="ui-field">
             </div>
             <div>
-              <label for="newPassword" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">新密码（至少 6 位）</label>
-              <input id="newPassword" type="password" required minlength="6" autocomplete="new-password" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+              <label for="newPassword" class="ui-label">新密码（至少 6 位）</label>
+              <input id="newPassword" type="password" required minlength="6" autocomplete="new-password" class="ui-field">
             </div>
             <div class="flex flex-wrap items-center justify-between gap-4">
-              <p id="pwdMsg" class="text-sm font-medium" role="status" aria-live="polite"></p>
-              <button id="changePasswordBtn" type="submit" class="rounded-xl border border-gray-300 px-5 py-3 font-semibold transition hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60 dark:border-gray-600 dark:hover:bg-gray-700">验证并修改密码</button>
+              <p id="pwdMsg" class="ui-feedback ui-feedback-inline" role="status" aria-live="polite"></p>
+              <button id="changePasswordBtn" type="submit" class="ui-btn ui-btn-secondary">验证并修改密码</button>
             </div>
           </form>
         </div>
@@ -153,81 +126,10 @@
   </main>
 
   <script>
-    const sidebar = document.getElementById('siteSidebar');
-    const sidebarOverlay = document.getElementById('sidebarOverlay');
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebarPin = document.getElementById('sidebarPin');
-    const desktopLayout = window.matchMedia('(min-width: 768px)');
-    let sidebarPinned = localStorage.getItem('sidebarPinned') === 'true';
-    let pointerInsideSidebar = false;
-    const setDesktopExpanded = expanded => {
-      const isExpanded = desktopLayout.matches && expanded;
-      document.body.classList.toggle('sidebar-expanded', isExpanded);
-      sidebar.classList.toggle('sidebar-expanded', isExpanded);
-      menuToggle.setAttribute('aria-expanded', String(isExpanded || sidebar.classList.contains('mobile-open')));
-    };
-    const updatePinButton = () => {
-      sidebarPin.setAttribute('aria-pressed', String(sidebarPinned));
-      sidebarPin.setAttribute('aria-label', sidebarPinned ? '取消固定侧边栏' : '固定侧边栏');
-      sidebarPin.title = sidebarPinned ? '取消固定侧边栏' : '固定侧边栏';
-      sidebarPin.classList.toggle('text-indigo-600', sidebarPinned);
-      sidebarPin.classList.toggle('dark:text-indigo-300', sidebarPinned);
-    };
-    const closeSidebar = () => {
-      sidebar.classList.remove('mobile-open');
-      sidebarOverlay.classList.add('hidden');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    };
-    menuToggle.addEventListener('click', () => {
-      const isOpen = sidebar.classList.toggle('mobile-open');
-      sidebarOverlay.classList.toggle('hidden', !isOpen);
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-    sidebarPin.addEventListener('click', () => {
-      sidebarPinned = !sidebarPinned;
-      localStorage.setItem('sidebarPinned', String(sidebarPinned));
-      updatePinButton();
-      setDesktopExpanded(sidebarPinned || pointerInsideSidebar);
-    });
-    sidebar.addEventListener('pointerenter', () => {
-      if (!desktopLayout.matches) return;
-      pointerInsideSidebar = true;
-      setDesktopExpanded(true);
-    });
-    sidebar.addEventListener('pointerleave', () => {
-      pointerInsideSidebar = false;
-      if (desktopLayout.matches && !sidebarPinned) setDesktopExpanded(false);
-    });
-    sidebar.addEventListener('focusin', () => {
-      if (desktopLayout.matches) setDesktopExpanded(true);
-    });
-    sidebar.addEventListener('focusout', event => {
-      if (desktopLayout.matches && !sidebarPinned && !sidebar.contains(event.relatedTarget) && !pointerInsideSidebar) setDesktopExpanded(false);
-    });
-    const syncSidebar = () => {
-      if (desktopLayout.matches) {
-        sidebar.classList.remove('mobile-open');
-        sidebarOverlay.classList.add('hidden');
-        setDesktopExpanded(sidebarPinned);
-      } else {
-        document.body.classList.remove('sidebar-expanded');
-        sidebar.classList.remove('sidebar-expanded', 'mobile-open');
-        sidebarOverlay.classList.add('hidden');
-        menuToggle.setAttribute('aria-expanded', 'false');
-      }
-    };
-    desktopLayout.addEventListener('change', syncSidebar);
-    sidebarOverlay.addEventListener('click', closeSidebar);
-    document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
-    sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      if (!desktopLayout.matches) closeSidebar();
-    }));
-    updatePinButton();
     document.getElementById('themeToggle').addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
-    syncSidebar();
   </script>
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -258,13 +160,13 @@
       const badge = document.getElementById('roleBadge');
       if (role === 'super_admin') {
         badge.textContent = '超级管理员';
-        badge.className = 'mt-3 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-bold text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400';
+        badge.className = 'ui-badge ui-badge-accent mt-3';
       } else if (role === 'admin') {
         badge.textContent = '普通管理员';
-        badge.className = 'mt-3 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400';
+        badge.className = 'ui-badge ui-badge-accent mt-3';
       } else {
         badge.textContent = '普通用户';
-        badge.className = 'mt-3 rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 dark:border-gray-500/30 dark:bg-gray-500/10 dark:text-gray-400';
+        badge.className = 'ui-badge mt-3';
       }
     }
 
@@ -279,7 +181,7 @@
       document.getElementById('profileUsername').value = profile?.username || '';
       document.getElementById('profileEmail').textContent = user.email || '';
       document.getElementById('profileId').textContent = user.id;
-      document.getElementById('avatarImg').src = profile?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=6366f1&color=fff`;
+      document.getElementById('avatarImg').src = profile?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=526b80&color=fff`;
       setRoleBadge(profile?.role || 'user');
     }
 
@@ -290,7 +192,7 @@
       const newName = document.getElementById('profileUsername').value.trim();
       const password = document.getElementById('currentPassword').value;
       const avatarFile = document.getElementById('avatarInput').files[0];
-      profileMsg.className = 'text-sm font-medium text-gray-500 dark:text-gray-400';
+      profileMsg.className = 'ui-feedback ui-feedback-inline';
       profileMsg.textContent = '正在验证并保存...';
       saveButton.disabled = true;
 
@@ -330,10 +232,10 @@
         if (changes.avatar_url) document.getElementById('avatarImg').src = changes.avatar_url;
         document.getElementById('avatarInput').value = '';
         document.getElementById('currentPassword').value = '';
-        profileMsg.className = 'text-sm font-medium text-green-600 dark:text-green-400';
+        profileMsg.className = 'ui-feedback ui-feedback-inline is-success';
         profileMsg.textContent = '个人资料已更新。';
       } catch (error) {
-        profileMsg.className = 'text-sm font-medium text-red-600 dark:text-red-400';
+        profileMsg.className = 'ui-feedback ui-feedback-inline is-error';
         profileMsg.textContent = error.message || '保存资料失败，请重试。';
       } finally {
         document.getElementById('currentPassword').value = '';
@@ -347,7 +249,7 @@
       const changeButton = document.getElementById('changePasswordBtn');
       const currentPassword = document.getElementById('passwordCurrent').value;
       const newPassword = document.getElementById('newPassword').value;
-      pwdMsg.className = 'text-sm font-medium text-gray-500 dark:text-gray-400';
+      pwdMsg.className = 'ui-feedback ui-feedback-inline';
       pwdMsg.textContent = '正在验证并更新...';
       changeButton.disabled = true;
 
@@ -357,10 +259,10 @@
         if (error) throw error;
         document.getElementById('passwordCurrent').value = '';
         document.getElementById('newPassword').value = '';
-        pwdMsg.className = 'text-sm font-medium text-green-600 dark:text-green-400';
+        pwdMsg.className = 'ui-feedback ui-feedback-inline is-success';
         pwdMsg.textContent = '密码修改成功。';
       } catch (error) {
-        pwdMsg.className = 'text-sm font-medium text-red-600 dark:text-red-400';
+        pwdMsg.className = 'ui-feedback ui-feedback-inline is-error';
         pwdMsg.textContent = error.message || '修改密码失败，请重试。';
       } finally {
         document.getElementById('passwordCurrent').value = '';
@@ -392,7 +294,7 @@
           await loadProfile(user);
           if (currentUser?.id === user.id) profilePage.classList.remove('hidden');
         } catch (error) {
-          profileMsg.className = 'text-sm font-medium text-red-600 dark:text-red-400';
+          profileMsg.className = 'ui-feedback ui-feedback-inline is-error';
           profileMsg.textContent = `加载资料失败：${error.message}`;
           profilePage.classList.remove('hidden');
         }

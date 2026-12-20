@@ -14,70 +14,59 @@
     }
     tailwind.config = { darkMode: 'class' };
   </script>
-  <style>
-    /* 隐藏滚动条 */
-    body::-webkit-scrollbar { display: none; }
-  </style>
+  <link rel="stylesheet" href="../css/site.css" />
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 font-sans antialiased min-h-screen w-full overflow-x-hidden flex items-center justify-center relative p-4 sm:p-6 transition-colors duration-300">
+<body class="app-page flex min-h-screen w-full items-center justify-center overflow-x-hidden p-4 sm:p-6 antialiased">
 
-  <button id="themeToggle" type="button" aria-label="切换明暗主题" class="fixed right-5 top-5 z-30 rounded-xl border border-white/50 bg-white/70 p-3 text-gray-700 shadow-lg backdrop-blur-xl transition hover:bg-white/90 dark:border-gray-700/50 dark:bg-gray-900/70 dark:text-gray-200 dark:hover:bg-gray-800/90">
+  <button id="themeToggle" type="button" aria-label="切换明暗主题" class="ui-icon-btn ui-glass fixed right-5 top-5 z-30">
     <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
     <svg class="block h-5 w-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
   </button>
 
-  <!-- ================= 背景图片 ================= -->
-  <!-- ⚠️ 请将 src 替换为你想要的图片链接 -->
-  <img 
-    src="https://cabgmnpvdbqbahubdusk.supabase.co/storage/v1/object/sign/img/loginbeijin.png.webp?token=eyJraWQiOiI1NjliOGE1Mi00ODEwLTQyMzctYTg1Yy05Njg5ZDRhNjA4OWIiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJpbWcvbG9naW5iZWlqaW4ucG5nLndlYnAiLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk3MDc0MzcyLCJleHAiOjIxMTI0MzQzNzJ9.02Mkpf34y81nPBxj-wrg3k-_0OMQpkd1chnrgJ38klVTGTohnEINvxTZmvvH5DeyOegYXadshudne1xMd5WPcg" 
-    alt="Background" 
-    class="absolute inset-0 w-full h-full object-cover z-0"
-  >
-  <!-- 图片上的遮罩层，让文字更清晰 -->
-  <div class="absolute inset-0 bg-black/10 dark:bg-black/40 z-0 pointer-events-none"></div>
-
   <!-- ================= 居中登录卡片 ================= -->
-  <div class="relative z-10 flex min-h-fit w-full max-w-md flex-col items-center justify-center rounded-3xl border border-white/50 bg-white/75 p-6 shadow-2xl backdrop-blur-2xl sm:p-8 dark:border-gray-700/60 dark:bg-gray-900/75">
+  <div class="ui-card auth-card relative z-10 w-full max-w-[26rem]">
     
     <div class="w-full max-w-sm">
-      <!-- 返回首页 -->
-      <a href="../index.html" class="inline-flex items-center text-sm text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 mb-8 transition">
-        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-        返回首页
-      </a>
+      <div class="mb-8 flex items-center justify-between gap-4">
+        <a href="../index.html" class="auth-brand" title="返回 YiHe 首页">
+          <span class="auth-mark" aria-hidden="true">Y</span>
+          <span>YiHe</span>
+        </a>
+        <a href="../index.html" class="auth-back">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          返回首页
+        </a>
+      </div>
 
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2" id="modalTitle">登录 YiHe</h1>
-        <p class="text-sm text-gray-600 dark:text-gray-300">欢迎回来，请登录您的账号</p>
+      <div class="mb-8 text-center">
+        <h1 class="auth-title" id="modalTitle">登录 YiHe</h1>
+        <p class="auth-subtitle">欢迎回来，请登录您的账号</p>
       </div>
 
       <!-- 表单 -->
-      <form id="authForm" class="flex flex-col gap-5">
+      <form id="authForm" class="flex flex-col gap-4">
         <div>
-          <input id="identifier" type="text" placeholder="邮箱 或 用户名" required 
-            class="w-full bg-white/60 dark:bg-gray-800/60 border border-gray-300/50 dark:border-gray-600/50 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition" />
+          <input id="identifier" type="text" placeholder="邮箱 或 用户名" aria-label="邮箱或用户名" required class="ui-field" />
         </div>
         <div>
-          <input id="username" type="text" placeholder="用户名（仅注册时填写）" class="hidden w-full bg-white/60 dark:bg-gray-800/60 border border-gray-300/50 dark:border-gray-600/50 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition" />
+          <input id="username" type="text" placeholder="用户名（仅注册时填写）" aria-label="用户名" class="ui-field hidden" />
         </div>
         <div>
-          <input id="password" type="password" placeholder="密码 (至少 6 位)" required minlength="6" 
-            class="w-full bg-white/60 dark:bg-gray-800/60 border border-gray-300/50 dark:border-gray-600/50 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition" />
+          <input id="password" type="password" placeholder="密码（至少 6 位）" aria-label="密码" required minlength="6" class="ui-field" />
         </div>
         
-        <button type="submit" id="submitBtn" 
-          class="w-full bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl py-3.5 font-bold transition shadow-lg shadow-indigo-600/30 mt-2">
+        <button type="submit" id="submitBtn" class="ui-btn ui-btn-primary ui-btn-lg mt-2 w-full">
           登录
         </button>
       </form>
 
       <!-- 提示信息 -->
-      <div id="msg" class="text-center text-sm mt-4 text-red-500 font-medium h-5"></div>
+      <div id="msg" class="ui-feedback ui-feedback-center" role="status" aria-live="polite"></div>
 
       <!-- 切换登录/注册 -->
-      <div class="text-center mt-6 text-sm text-gray-700 dark:text-gray-300">
+      <div class="ui-muted mt-6 text-center text-sm">
         <span id="switchText">还没有账号？</span>
-        <a id="switchLink" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer ml-1 transition">去注册</a>
+        <a id="switchLink" class="ui-link ml-1">去注册</a>
       </div>
     </div>
   </div>
@@ -160,13 +149,13 @@
           const { error } = await supabase.auth.signUp({ email: identifier, password, options: { data: { username } } });
           if (error) throw error;
           
-          msgEl.className = "text-center text-sm mt-4 text-green-600 dark:text-green-400 font-medium h-5";
+          msgEl.className = "ui-feedback ui-feedback-center is-success";
           msgEl.textContent = '注册成功，请查收邮件验证！';
           // 注册后切回登录页面
           setTimeout(() => { document.getElementById('switchLink').click(); }, 2000);
         }
       } catch (err) {
-        msgEl.className = "text-center text-sm mt-4 text-red-500 font-medium h-5";
+        msgEl.className = "ui-feedback ui-feedback-center is-error";
         msgEl.textContent = translateError(err);
       } finally {
         submitBtn.disabled = false;
